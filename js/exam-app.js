@@ -15,7 +15,7 @@
   const exams = () => EX.exams.slice().sort((a, b) => a.id - b.id);
   const weeks = () => EX.weeks.slice().sort((a, b) => a.num - b.num);
   const pad2 = (n) => String(n).padStart(2, "0");
-  const FROM = { "self-check": "Self-check", reading: "Reading quiz", "hand-calc": "Hand calc" };
+  const FROM = { "self-check": "Self-check", reading: "Reading quiz", slides: "Class slides", lab: "Lab page", "hand-calc": "Hand calc" };
 
   /* ---------- Helpers ---------- */
   const esc = (s) =>
@@ -71,6 +71,52 @@
   const choicesOf = (q) => (q.type === "mc" ? q.choices.map((t, k) => [k, t]) : [[true, "True"], [false, "False"]]);
   const keyText = (q) => (q.type === "mc" ? `${LETTERS[q.answer]}. ${q.choices[q.answer]}` : q.answer ? "True" : "False");
 
+  // A question's figure (slide or lab screenshot), with its credit line
+  const fig = (q) =>
+    q.figure
+      ? `<figure class="qfig"><img src="${esc(q.figure.src)}" alt="${esc(q.figure.alt || "")}" loading="lazy" /><figcaption>${esc(q.figure.credit || "")}</figcaption></figure>`
+      : "";
+
+  /* ---------- What you've answered before ----------
+     hist[id] = { n: times answered, w: times wrong, last: 1 right / 0 wrong }.
+     It feeds the "drill what I missed" buttons and puts least-seen questions
+     first on a new full exam. Lives only in this browser. */
+  function record(qs, oks) {
+    const hist = store.get("hist", {});
+    qs.forEach((q, i) => {
+      const h = hist[q.id] || { n: 0, w: 0, last: 1 };
+      h.n++;
+      if (!oks[i]) h.w++;
+      h.last = oks[i] ? 1 : 0;
+      hist[q.id] = h;
+    });
+    store.set("hist", hist);
+  }
+  const seenCounts = () => {
+    const hist = store.get("hist", {});
+    const out = {};
+    Object.keys(hist).forEach((id) => (out[id] = hist[id].n));
+    return out;
+  };
+  // Questions in these weeks whose last answer was wrong. A drill takes at most
+  // 50, round-robin across the weeks (most-missed first in each), so every week
+  // with misses shows up.
+  function missedIds(weekNums, cap = Infinity) {
+    const hist = store.get("hist", {});
+    const byWeek = new Map(weekNums.map((n) => [Number(n), []]));
+    Object.entries(hist)
+      .filter(([id, h]) => h.last === 0 && byWeek.has(+id.slice(1, 3)) && EX.findQuestion(id))
+      .sort((a, b) => b[1].w - a[1].w)
+      .forEach(([id]) => byWeek.get(+id.slice(1, 3)).push(id));
+    const lists = [...byWeek.values()].filter((l) => l.length);
+    const out = [];
+    for (let k = 0; out.length < cap && lists.some((l) => k < l.length); k++)
+      lists.forEach((l) => k < l.length && out.length < cap && out.push(l[k]));
+    return out;
+  }
+  // A saved test: rebuild from its ids when it has them (older saves don't)
+  const savedTest = (e, rec) => (rec.ids ? EX.buildFromIds(rec.ids, rec.seed) : EX.buildExam(e.id, rec.seed).qs);
+
   /* ---------- Router ---------- */
   let tick = 0;
   function route() {
@@ -117,10 +163,14 @@
           <span class="pill">${icon("question")}<span>${total} questions</span></span>
           <span class="pill">${icon("check-square")}<span>${count("self-check")} from Dr. Ames's self-check quizzes</span></span>
           <span class="pill">${icon("book-open-text")}<span>${count("reading")} from the Learning Suite reading quizzes</span></span>
+          <span class="pill">${icon("presentation-chart")}<span>${count("slides")} from the class slides</span></span>
+          <span class="pill">${icon("flask")}<span>${count("lab")} from the lab pages</span></span>
           <span class="pill">${icon("calculator")}<span>${count("hand-calc")} hand calculations</span></span>
         </div>
         <p class="class-note">${icon("info")}<span>Questions come from Dr. Ames's self-check quizzes, the course's Learning Suite
-          reading quizzes and hand calculations written for this page, shared with permission.</span></p>
+          reading quizzes, the class slides' discussion questions, the labs' warnings and check values, and hand calculations
+          written for this page (many get new numbers every time), shared with permission. Slide and lab figures are
+          © Daniel P. Ames, credited under each one.</span></p>
       </header>
 
       ${active ? resumePanel(active) : ""}
@@ -130,6 +180,7 @@
           .map((e) => {
             const last = store.get("last:" + e.id, null);
             const score = last ? lastScore(e, last) : null;
+            const missed = missedIds(e.weeks);
             return `
           <article class="panel exam-card">
             <div class="ch-num">${icon("exam")}</div>
@@ -141,6 +192,7 @@
               <a class="act" href="#/guide/${e.id}">${icon("book-open")}Study guide</a>
               <button type="button" class="act" data-start="${e.id}">${icon("timer")}Full exam</button>
               <a class="act" href="#/drill?w=${e.weeks.join(",")}&n=20&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
+              ${missed.length ? `<a class="act" href="#/drill?ids=${missedIds(e.weeks, 50).join(",")}&seed=${EX.newSeed()}&instant=1" title="A drill of up to 50 questions you got wrong the last time you answered them">${icon("arrow-counter-clockwise")}Missed last time (${missed.length})</a>` : ""}
             </div>
           </article>`;
           })
@@ -175,6 +227,8 @@
               <option value="">All sources</option>
               <option value="self-check">Self-check quizzes</option>
               <option value="reading">Reading quizzes</option>
+              <option value="slides">Class slides</option>
+              <option value="lab">Lab pages</option>
               <option value="hand-calc">Hand calculations</option>
             </select>
           </label>
@@ -197,7 +251,7 @@
               <p>${md(w.blurb)}</p>
               <div class="ch-stats">
                 <span>${w.questions.length} questions</span>
-                <span>${by("self-check")} self-check · ${by("reading")} reading · ${by("hand-calc")} calc</span>
+                <span>${["self-check", "reading", "slides", "lab", "hand-calc"].filter((f) => by(f)).map((f) => `${by(f)} ${FROM[f].toLowerCase()}`).join(" · ")}</span>
                 ${w.reading || w.lab ? `<span>${esc([w.reading, w.lab].filter(Boolean).join(" · "))}</span>` : ""}
               </div>
               <div class="meter" title="Last drill score"><i style="width:${best ?? 0}%"></i></div>
@@ -218,8 +272,10 @@
         ${icon("info")}
         <div>
           <strong>How the full exam is built.</strong> Each run picks 100 questions grouped by week, with four-choice
-          questions first, since every real question has four. The course doesn't say how many questions come from each
-          week, so the split is close to even; a week with too few questions passes its places to the others.
+          questions first, since every real question has four, and the ones you've answered least before that. Two
+          versions of the same question never land on one test, and the hand calculations get new numbers each time.
+          The course doesn't say how many questions come from each week, so the split is close to even; a week with too
+          few questions passes its places to the others.
         </div>
       </section>`;
 
@@ -353,9 +409,9 @@
   function startExam(id) {
     const e = EX.examById(id);
     const seed = EX.newSeed();
-    const { qs } = EX.buildExam(id, seed);
+    const { qs, ids } = EX.buildExam(id, seed, seenCounts());
     const now = Date.now();
-    store.set("active", { exam: id, seed, n: qs.length, start: now, end: now + e.format.minutes * 60000, i: 0, ans: qs.map(() => null), flags: [] });
+    store.set("active", { exam: id, seed, ids, n: qs.length, start: now, end: now + e.format.minutes * 60000, i: 0, ans: qs.map(() => null), flags: [] });
     if (location.hash === `#/exam/${id}`) route();
     else location.hash = `#/exam/${id}`;
   }
@@ -370,7 +426,7 @@
       app.querySelector("#go").addEventListener("click", () => startExam(e.id));
       return;
     }
-    const { qs } = EX.buildExam(e.id, a.seed);
+    const qs = savedTest(e, a);
     let confirming = false;
     setTitle(`${e.title} full exam`);
 
@@ -379,7 +435,8 @@
     }
     function submit(over) {
       clearInterval(tick);
-      store.set("last:" + e.id, { seed: a.seed, ans: a.ans, start: a.start, finish: Math.min(Date.now(), a.end), over: !!over });
+      store.set("last:" + e.id, { seed: a.seed, ids: a.ids, ans: a.ans, start: a.start, finish: Math.min(Date.now(), a.end), over: !!over });
+      record(qs, qs.map((q, i) => EX.grade(q, a.ans[i])));
       store.del("active");
       location.hash = `#/results/${e.id}`;
     }
@@ -411,6 +468,7 @@
           <div class="tq-head"><span class="qn">${a.i + 1}</span><span class="tag">Week ${q.week} · ${esc(EX.weekByNum(q.week).title)}</span></div>
           <p class="qp">${md(q.prompt)}</p>
           ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+          ${fig(q)}
           <div class="tq-body">${choicesOf(q)
             .map(
               ([v, t], k) => `<label class="choice"><input type="radio" name="q" value="${v}" ${String(a.ans[a.i]) === String(v) ? "checked" : ""}/><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></label>`
@@ -481,7 +539,7 @@
   }
 
   function lastScore(e, last) {
-    const { qs } = EX.buildExam(e.id, last.seed);
+    const qs = savedTest(e, last);
     const right = qs.filter((q, i) => EX.grade(q, last.ans[i])).length;
     return Math.round((right / qs.length) * 100);
   }
@@ -493,7 +551,7 @@
     const last = store.get("last:" + e.id, null);
     if (!last) return renderHub();
     setTitle(`${e.title} results`);
-    const { qs } = EX.buildExam(e.id, last.seed);
+    const qs = savedTest(e, last);
     const ok = qs.map((q, i) => EX.grade(q, last.ans[i]));
     const right = ok.filter(Boolean).length;
     const pct = Math.round((right / qs.length) * 100);
@@ -547,6 +605,7 @@
         <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">Week ${q.week} · ${esc(FROM[q.from] || "")}</span></div>
         <p class="qp">${md(q.prompt)}</p>
         ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+        ${fig(q)}
         <div class="tq-body">${choicesOf(q)
           .map(
             ([v, t], k) => `<label class="choice${String(v) === String(q.answer) ? " is-answer" : ""}"><input type="radio" disabled ${resp !== null && resp !== undefined && String(resp) === String(v) ? "checked" : ""}/><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></label>`
@@ -567,19 +626,11 @@
     const only = params.get("only") || "";
     let qs, nums, title;
     if (params.get("ids")) {
+      // Grouped by week, in bank order, whatever order the ids came in
       const want = new Set(params.get("ids").split(","));
-      const r = EX.rng(seed);
-      qs = [];
-      weeks().forEach((w) =>
-        w.questions.filter((q) => want.has(q.id)).forEach((q) => {
-          const order = q.type === "mc" ? r.shuffle(q.choices.map((_, k) => k)) : null;
-          qs.push(
-            q.type === "mc"
-              ? { week: w.num, id: q.id, type: "mc", prompt: q.prompt, detail: q.detail || "", explain: q.explain, from: q.from, source: q.source, choices: order.map((k) => q.choices[k]), answer: order.indexOf(q.answer) }
-              : { week: w.num, id: q.id, type: "tf", prompt: q.prompt, detail: q.detail || "", explain: q.explain, from: q.from, source: q.source, answer: q.answer }
-          );
-        })
-      );
+      const ids = [];
+      weeks().forEach((w) => w.questions.forEach((q) => want.has(q.id) && ids.push(q.id)));
+      qs = EX.buildFromIds(ids, seed);
       nums = [...new Set(qs.map((q) => q.week))];
       title = "Questions I missed";
     } else {
@@ -621,6 +672,7 @@
             <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">${weekLabel(q.week)} · ${esc(FROM[q.from] || "")}</span></div>
             <p class="qp">${md(q.prompt)}</p>
             ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+            ${fig(q)}
             <div class="tq-body">${choicesOf(q)
               .map(([v, t], k) => `<label class="choice"><input type="radio" name="q${i}" value="${v}"/><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></label>`)
               .join("")}</div>
@@ -684,8 +736,10 @@
       ev.preventDefault();
       let right = 0;
       const per = {};
+      const oks = [];
       qs.forEach((q, i) => {
         const ok = shown.has(i) ? EX.grade(q, value(i)) : reveal(i);
+        oks.push(ok);
         if (ok) right++;
         per[q.week] = per[q.week] || { right: 0, total: 0 };
         per[q.week].total++;
@@ -695,6 +749,7 @@
       const scores = store.get("drillScores", {});
       Object.entries(per).forEach(([w, v]) => (scores[w] = Math.round((v.right / v.total) * 100)));
       store.set("drillScores", scores);
+      record(qs, oks);
 
       const res = app.querySelector("#result");
       res.hidden = false;

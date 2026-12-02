@@ -2,7 +2,7 @@
 
 Study page for BYU CE 414 (Engineering Applications of GIS), Fall 2026: a study guide for each midterm and full practice exams in the real format. Plain HTML, CSS and JavaScript with no build step, built the same way as the GIS study hub on [My-Page](https://github.com/TheOnlyRealAgentP/My-Page) (`teach/gis/`) and using the same theme.
 
-Live at https://theonlyrealagentp.github.io/ce414-exam-prep/. It's kept separate from harrisonpstewart.com on purpose: My-Page doesn't link to it, and the page asks search engines not to index it (`noindex` in `index.html`). It includes quiz questions from Dr. Ames's course site and the course's Learning Suite reading quizzes, shared with permission.
+Live at https://theonlyrealagentp.github.io/ce414-exam-prep/. It's kept separate from harrisonpstewart.com on purpose: My-Page doesn't link to it, and the page asks search engines not to index it (`noindex` in `index.html`). It includes quiz questions from Dr. Ames's course site, the class slides and lab pages, and the course's Learning Suite reading quizzes, shared with permission. Slide and lab figures in `img/` are © Daniel P. Ames (slides CC BY 4.0, course site CC BY-NC-SA 4.0) and are credited under each figure on the page.
 
 ## Structure
 
@@ -10,7 +10,9 @@ Live at https://theonlyrealagentp.github.io/ce414-exam-prep/. It's kept separate
 index.html                  page shell: loads core, content, then the app
 css/style.css               theme tokens (top of file) and base, same tokens as harrisonpstewart.com
 css/exam.css                hub, guide and test styles from the GIS study hub, plus the exam pieces at the bottom
-js/exam-core.js             EX.week()/EX.exam() registry, seeded random, buildExam(), buildDrill(), grade()
+js/exam-core.js             EX.week()/EX.exam() registry, seeded random, buildExam(), buildDrill(), buildFromIds(), grade()
+js/exam-gen.js              hand calculations with new numbers each test (IDW, RMSE, cut/fill, HAND, CSI, ...)
+img/wNN/                    slide and lab figures used by questions
 js/exam-app.js              hub, study guide, full exam, results and drill views
 
 data/exam1.js, exam2.js     one file per midterm: format, dates, facts, hand-calc list, traps, questions per week
@@ -24,7 +26,8 @@ favicon.svg                 same icon as harrisonpstewart.com
 - **Study guides** (`#/guide/1`, `#/guide/2`): exam facts, a section of notes per week, a hand-calculation list and the likely traps. `#/guide/1/w06` jumps to Week 6.
 - **Full practice exam** (`#/exam/1`, `#/exam/2`): matches what the course says about the midterms: **100 multiple-choice questions, 1 point each, grouped by week, 3 hours, closed book.** One question at a time, a countdown clock, a question grid and flags. Answers show only after you submit. The exam in progress is saved in this browser, so a reload or a closed tab picks up where you left off, with the clock still running. When time runs out it submits itself.
 - **Results** (`#/results/1`): score by week, every question with the right answer and explanation, and a drill of the ones I missed.
-- **Drills** (`#/drill?w=6,7&n=20&seed=123456&instant=1`): any weeks, 10 to 50 questions, from all sources or one (`only=self-check`, `reading` or `hand-calc`), with answers as you go or at the end. Same seed, same drill. Drills print with or without an answer key.
+- **Drills** (`#/drill?w=6,7&n=20&seed=123456&instant=1`): any weeks, 10 to 50 questions, from all sources or one (`only=self-check`, `reading`, `slides`, `lab` or `hand-calc`), with answers as you go or at the end. Same seed, same drill. Drills print with or without an answer key.
+- **Missed last time**: every exam and drill records, in this browser only, whether you got each question right. Each exam card offers a drill of the questions whose last answer was wrong, and a new full exam puts the questions you've seen least first, so back-to-back exams overlap as little as the bank allows. A saved exam keeps its list of question ids, so its results still rebuild exactly after the bank grows.
 
 ## How the full exam picks questions
 
@@ -35,8 +38,12 @@ The course gives the format but not how many questions come from each week, so e
 Every question has `from` and `source`:
 
 - `self-check`: Dr. Ames's self-check quizzes on the course site (byu-hydroinformatics.github.io/ce414-gis-applications), with his explanations.
-- `reading`: my Learning Suite reading quizzes, from my own submitted attempts (Quizzes 1, 4, 6, 7, 9 and 10). Quizzes 2, 3 and 5 had no attempt to review, and Quiz 8's review isn't available.
-- `hand-calc`: hand calculations written for this guide.
+- `reading`: my Learning Suite reading quizzes, from my own submitted attempts (Quizzes 1, 4, 6, 7, 8, 9 and 10). Quizzes 2, 3 and 5 had no attempt to review. None of Quizzes 7 to 10 has a figure.
+- `slides`: the "Discuss with a Neighbor" / "What Do You Think?" questions in the Week 8–12 decks, with the figure from the slide and the answer reasoning from the speaker notes.
+- `lab`: the warnings and "Check the result" boxes on the Lab 7–11 pages (the mistakes that change an answer with no error message).
+- `hand-calc`: hand calculations written for this guide. A `{ type: "gen", gen: "idw" }` question is generated by `js/exam-gen.js` with new numbers on every test (seeded, so a test code repeats exactly); its wrong choices are the usual slips.
+
+Two questions that ask the same thing (a self-check question and the Learning Suite question built from it, say) share a `same` tag, and a test never includes both. A question can carry a `figure: { src, alt, credit }`.
 
 ## Editing content
 

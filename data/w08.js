@@ -8,7 +8,7 @@ EX.week({
   blurb: "The 100-year flood, gages and rating curves, bathtub versus river, HAND, and scoring one flood map against another.",
   notes: [
     "**100-year flood = a 1% chance of being exceeded in any one year.** The probability resets every year. Two can come back to back, and a 100-year record need not contain one. A gage's record of annual peaks can top the 100-year flow.",
-    "**FEMA maps as GIS:** the AE zone is the 1%-annual-chance floodplain, and shaded X marks the moderate-risk (0.2%-annual-chance) area outside it. Check these two definitions against the Week 8 slides.",
+    "**FEMA maps as GIS:** the AE zone is the 1%-annual-chance floodplain, and shaded X marks the moderate-risk (0.2%-annual-chance) area outside it. (Week 8 slides: every zone is a return period.) Utah County's new FIRM took effect June 23, 2026.",
     "**Stream gage:** measures **stage** (water level). The **rating curve** (built from field flow measurements at that gage, since every channel is different) converts stage ↔ flow. A flood flow above the top of the rating is **the least certain number** in the model, because it is extrapolated.",
     "**Lab 7 Step 1** reads the rating backwards: flow → gage height → flood depth **h** above the river. Keep **gage height, gage datum and zero-flow level** apart, and know which one h is measured from.",
     "**Bathtub model** (one flat water elevation) is right for a **lake**. A river's surface slopes downhill, so a flat elevation drowns low ground near the mouth and never reaches the river upstream.",
@@ -32,6 +32,7 @@ EX.week({
   questions: [
     {
       id: "w08-q01",
+      same: "w08-100yr",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -47,6 +48,7 @@ EX.week({
     },
     {
       id: "w08-q02",
+      same: "w08-rating",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -62,6 +64,7 @@ EX.week({
     },
     {
       id: "w08-q03",
+      same: "w08-bathtub",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -77,6 +80,7 @@ EX.week({
     },
     {
       id: "w08-q04",
+      same: "w08-skill-pick",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -87,6 +91,7 @@ EX.week({
     },
     {
       id: "w08-q05",
+      same: "w08-cm",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -102,6 +107,7 @@ EX.week({
     },
     {
       id: "w08-q06",
+      same: "w08-rows-one",
       from: "self-check",
       source: "Self-check quiz: How Big, How High?",
       type: "mc",
@@ -217,6 +223,353 @@ EX.week({
       choices: ["0.20", "0.25", "0.40", "0.60"],
       answer: 1,
       explain: "False-alarm ratio = the share of YOUR flooded area that FEMA calls dry = (80 − 60)/80 = 0.25."
+    },
+    {
+      id: "w08-q15",
+      from: "slides",
+      source: "Week 8 slides: Flood Models (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "The bathtub is right for Lake Powell. On the Provo River, you pick one flat water elevation at the gage's 1% flood level. What does the map show?",
+      figure: {
+        src: "img/w08/fl-lake-bathtub.png",
+        alt: "A lake cross-section with one flat water surface: where a bathtub model is right",
+        credit: "Figure: CE 414 Week 8 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "A narrow, even ribbon of water following the river to the canyon",
+        "Flooded lowland by Utah Lake, and a dry upper river above the gage",
+        "A deep flood in the canyon, and dry lowland down by Utah Lake",
+        "No flood at all: the gage's level sits below the riverbed everywhere"
+      ],
+      answer: 1,
+      explain: "A flat surface can't follow a river that drops 110 m across the study area: at 1,372.04 m it drowns 15.1 km² of lowland near Utah Lake and covers only the lowest 4.8 km of river. The ribbon in A is what HAND draws. C reverses the slope (the canyon is the high end). D forgets the bed below the gage is lower still.",
+      same: "w08-bathtub"
+    },
+    {
+      id: "w08-q16",
+      from: "slides",
+      source: "Week 8 slides: HAND (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "Gages on two different rivers both read a stage of 4 ft today. What can you say about their flow?",
+      figure: {
+        src: "img/w08/fl-rating.png",
+        alt: "A rating curve: gage height against discharge",
+        credit: "Figure: CE 414 Week 8 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "They carry the same flow, because their stage is the same",
+        "The wider river carries less, because its water spreads thinner",
+        "Each gage needs its own rating curve to turn 4 ft into a flow",
+        "Each flow is 4 ft times the channel width, by the same rule"
+      ],
+      answer: 2,
+      explain: "Stage is a water level, not a flow. How much water 4 ft carries depends on the channel's cross-section and velocity, so each gage has its own field-measured rating curve. At the same stage a wider channel carries more, not less, and no single formula replaces the rating.",
+      same: "w08-rating"
+    },
+    {
+      id: "w08-q17",
+      from: "slides",
+      source: "Week 8 slides: HAND (What Do You Think?)",
+      type: "mc",
+      prompt: "A 100-year flood hit a river last spring. What is the chance that a 100-year flood hits it again this coming year?",
+      figure: {
+        src: "img/w08/fl-frequency.png",
+        alt: "Provo River annual peak flows plotted against return period",
+        credit: "Figure: CE 414 Week 8 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "About 1%, the same as every year, whatever happened last spring",
+        "Close to zero, because the next one is not due for about 99 years",
+        "About 26%, the chance a 30-year homeowner sees at least one",
+        "1 in 99, because one of the 100 years has now been used up"
+      ],
+      answer: 0,
+      explain: "A 100-year flood is a 1% chance every year with no memory of last year, like rolling double sixes. Provo's record has both 1952 and 1983 above FEMA's 100-year flow. 26% is real, but it's the chance of at least one in 30 years. D treats years like cards that run out."
+    },
+    {
+      id: "w08-q18",
+      from: "slides",
+      source: "Week 8 slides: HAND (Key Concept)",
+      type: "mc",
+      prompt: "HAND gives every reach one depth and sends each cell to one river cell by D8. Where would HAND miss ground that FEMA's hydraulic model floods?",
+      figure: {
+        src: "img/w08/fl-hand-vs-hydraulic.svg",
+        alt: "HAND compared with a hydraulic model",
+        credit: "Figure: CE 414 Week 8 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "On a steep reach, where real floodwater runs shallow and fast",
+        "Where overflow leaves the river and runs down a separate path",
+        "On low ground right beside the river, where HAND is smallest",
+        "Behind a levee, where the high bank keeps the river's water out"
+      ],
+      answer: 1,
+      explain: "D8 sends every cell to one river cell, so water that splits off the main channel is invisible to HAND. In Lab 7 that's FEMA's overflow zone leaving the river southward below the gage. Steep reaches and levees are HAND errors the other way (false alarms). Low ground beside the river is where HAND does best."
+    },
+    {
+      id: "w08-q19",
+      from: "slides",
+      source: "Week 8 slides: HAND (FEMA flood maps)",
+      type: "mc",
+      prompt: "On FEMA's flood map (the FIRM, now the National Flood Hazard Layer), what do Zone AE and shaded Zone X mark?",
+      choices: [
+        "AE is the 100-year (1%-annual-chance) floodplain; shaded X is the 500-year (0.2%) area",
+        "AE is the 500-year floodplain; shaded X is the 100-year floodplain",
+        "AE is the floodway channel only; shaded X is everything outside the floodplain",
+        "AE is ground that has flooded before; shaded X is ground that never has"
+      ],
+      answer: 0,
+      explain: "Every FEMA zone is a return period: AE is the 100-year floodplain and shaded X the 500-year. Utah County's new map took effect June 23, 2026, and Lab 7's FEMA layer is cut from it. A map of history isn't a map of probability.",
+      same: "w08-fema"
+    },
+    {
+      id: "w08-q20",
+      from: "slides",
+      source: "Week 8 slides: Flood Models (the model ladder)",
+      type: "mc",
+      prompt: "Bathtub, HAND, 1-D hydraulic (HEC-RAS), 2-D hydraulic: which one gives depth and velocity in every cell of a mesh?",
+      choices: [
+        "A 2-D hydraulic model",
+        "A 1-D hydraulic model such as HEC-RAS",
+        "HAND",
+        "A bathtub model"
+      ],
+      answer: 0,
+      explain: "1-D models compute a water surface at each cross-section, section by section, from cross-sections, roughness and bridges. 2-D models give depth and velocity in every cell. Each step up the ladder adds physics (slope, then velocity and storage, then 2-D flow across the floodplain) and costs more time."
+    },
+    {
+      id: "w08-q21",
+      from: "slides",
+      source: "Week 8 slides: Flood Models (the model ladder)",
+      type: "mc",
+      prompt: "What does HAND get right that a bathtub (one flat water elevation) cannot?",
+      choices: [
+        "The water surface follows the river downhill: each cell is compared with the river cell it drains to",
+        "Velocity: HAND computes how fast the floodwater moves in each cell",
+        "Levees: HAND knows which banks hold the water back",
+        "Overflow paths that leave the main channel"
+      ],
+      answer: 0,
+      explain: "HAND pulls the river down to zero along its whole length, so one depth h floods a ribbon that follows the slope of the river. It knows nothing about velocity or levees, and D8 misses water that splits off the channel. Those need hydraulic models.",
+      same: "w08-bathtub"
+    },
+    {
+      id: "w08-q22",
+      from: "slides",
+      source: "Week 8 slides: HAND (A 100-Year Flood Is a Probability)",
+      type: "mc",
+      prompt: "Provo's 90-year record of annual peaks has two years (1952 and 1983) above FEMA's 100-year flow. What does that show?",
+      choices: [
+        "Nothing is wrong: a 1% chance every year can come up twice in 90 years",
+        "FEMA's 100-year flow must be too low and the map is wrong",
+        "The river is now due for a long run without a big flood",
+        "Those two peaks must be errors, since a 100-year flood comes once per century"
+      ],
+      answer: 0,
+      explain: "A 100-year flood is a 1% chance in any one year, with no schedule. Two in 90 years is unlucky but entirely possible, and a gage's record of annual peaks can top the 100-year flow. C is the gambler's fallacy; D is the once-a-century misreading.",
+      same: "w08-100yr"
+    },
+    {
+      id: "w08-q23",
+      from: "lab",
+      source: "Lab 7 page: Step 0 warning (Set the Extent)",
+      type: "mc",
+      prompt: "HAND Builder runs with no error, but HAND covers 695,974 cells instead of 697,608 and the edges of the valley are missing. What was skipped?",
+      choices: [
+        "The Extent environment, so Extract by Mask cut River_Cells to the box around the river and Flow Distance followed it",
+        "Fill, so the flow paths stopped in pits",
+        "The 30 m river corridor, so gutters became streams",
+        "Create multipart features in Raster to Polygon"
+      ],
+      answer: 0,
+      explain: "Without the Extent, Extract by Mask (Step 3) makes River_Cells only as large as the box around the river corridor, and Flow Distance (Step 4) follows it: the edges drop out, with no error. Skipping Fill gives negative HAND; skipping the corridor makes a huge flood; multipart affects row counts.",
+      same: "w08-extent"
+    },
+    {
+      id: "w08-q24",
+      from: "lab",
+      source: "Lab 7 page: Step 4 warning (Use the filled surface)",
+      type: "mc",
+      prompt: "Your HAND raster has 6,141 negative cells, down to −1.92 m. What went wrong?",
+      choices: [
+        "Flow Distance used the raw Provo_DEM.tif as its surface instead of Filled_DEM",
+        "The Extent environment was not set",
+        "The stream threshold was too high",
+        "The flood loop iterated in meters instead of centimeters"
+      ],
+      answer: 0,
+      explain: "With the raw DEM, the flow path climbs out of pits the surface still has, so some cells end up below the river they drain to. HAND must be measured on the filled surface. Fill raised 489,125 cells by up to 8.47 m: the city is full of hollows."
+    },
+    {
+      id: "w08-q25",
+      from: "lab",
+      source: "Lab 7 page: Step 4 check",
+      type: "mc",
+      prompt: "HAND has values on 697,608 cells; the rest of the box is NoData. Why?",
+      choices: [
+        "Those cells drain somewhere other than the Provo River: to Utah Lake, a canal, or out of the box",
+        "They are higher than the 500-year flood, so HAND skips them",
+        "They are inside the river itself, where HAND is undefined",
+        "Flow Distance runs out of memory on large rasters"
+      ],
+      answer: 0,
+      explain: "HAND is height above the river cell a cell drains to. A cell whose D8 path never reaches the River_Cells has no river to measure from, so it gets NoData. That's the stream definition at work: change the river cells and you change HAND."
+    },
+    {
+      id: "w08-q26",
+      from: "lab",
+      source: "Lab 7 page: Step 5 check",
+      type: "mc",
+      prompt: "Floods should have one row per H_CM value, but you see many rows for each value. What setting was missed?",
+      choices: [
+        "Create multipart features in Raster to Polygon was unchecked",
+        "Merge ran inside the loop instead of after Collect Values",
+        "The Extent environment was not set",
+        "Iterate Field Values was set to Double instead of String"
+      ],
+      answer: 0,
+      explain: "Without multipart features, every separate wet patch becomes its own polygon, so one flood gives dozens of rows. The opposite symptom, one row instead of five, comes from a Merge inside the loop.",
+      same: "w08-rows"
+    },
+    {
+      id: "w08-q27",
+      from: "lab",
+      source: "Lab 7 page: Step 1 (three heights at one gage)",
+      type: "mc",
+      prompt: "Lab 7 keeps three heights apart: gage height, gage datum and zero-flow level. Which one is flood depth h measured from?",
+      choices: [
+        "The zero-flow level (a gage height of 3.20 ft)",
+        "The gage datum (4,493.22 ft above NAVD 88)",
+        "The gage's own zero, so h is just the gage height",
+        "The hydro-flattened water surface in the DEM"
+      ],
+      answer: 0,
+      explain: "h = (gage height − 3.20 ft) × 0.3048: depth above where water stands when the river stops flowing, because HAND is measured from the stream. The datum ties gage readings to sea level but cancels out of h. The gage's zero is set low so readings stay positive."
+    },
+    {
+      id: "w08-q28",
+      from: "lab",
+      source: "Lab 7 page: Step 1 (gage datum)",
+      type: "mc",
+      prompt: "The gage datum is 4,493.22 ft above NAVD 88. What water-surface elevation does a gage height of 7.78 ft mean?",
+      choices: [
+        "4,501.00 ft NAVD 88",
+        "4,497.80 ft NAVD 88",
+        "4,485.44 ft NAVD 88",
+        "7.78 ft NAVD 88"
+      ],
+      answer: 0,
+      explain: "Add the datum to the gage height: 4,493.22 + 7.78 = 4,501.00 ft. Subtracting the 3.20 ft zero-flow level gives a depth, not an elevation. You never need the datum to compute h, but it's one of the three metadata values the report explains."
+    },
+    {
+      id: "w08-q29",
+      from: "lab",
+      source: "Lab 7 page: Background (the rating)",
+      type: "mc",
+      prompt: "Lab 7's rating table stops at 8.00 ft and 2,150 ft³/s, but FEMA's 100-year flow is 2,325 ft³/s. Where does its gage height (8.21 ft) come from, and how sure is it?",
+      choices: [
+        "From extending the rating's top segment along the same curve; it's a guess, the least certain number in the model",
+        "From a field measurement during the 1983 flood, so it's the most certain number",
+        "From FEMA's map, which lists a gage height for every flow",
+        "From HAND: the gage height where the flood first reaches the buildings"
+      ],
+      answer: 0,
+      explain: "The 100- and 500-year flows are above the top of the measured rating, so their gage heights come from extrapolating the curve (straight on a log-log plot of flow against gage height minus 3.20 ft). The stage table flags them, and a flood flow above the top of the rating is the least certain number in the model.",
+      same: "w08-rating-top"
+    },
+    {
+      id: "w08-q30",
+      from: "lab",
+      source: "Lab 7 page: Background (the elevation model)",
+      type: "mc",
+      prompt: "Lab 7's DEM is hydro-flattened lidar, so the river is a flat water surface from the day it was flown. Why does that matter for HAND against FEMA?",
+      choices: [
+        "HAND is measured from that water surface, but h is measured from the zero-flow level; the two levels differ",
+        "Hydro-flattening removes the buildings, so Spatial Join counts none",
+        "Hydro-flattening makes HAND negative along the whole river",
+        "It doesn't matter: hydro-flattened and bare-earth DEMs are identical at the river"
+      ],
+      answer: 0,
+      explain: "HAND's zero is the flattened water surface on lidar day; h's zero is the rating's zero-flow level. They are not the same level, which is one reason HAND and FEMA won't agree everywhere."
+    },
+    {
+      id: "w08-q31",
+      from: "lab",
+      source: "Lab 7 page: Step 6 (compare with FEMA)",
+      type: "mc",
+      prompt: "Lab 7's 100-year HAND flood scores a hit rate of 0.548, a false-alarm ratio of 0.425 and a CSI of 0.390 against FEMA. Which reading is right?",
+      choices: [
+        "HAND finds about half of FEMA's floodplain, and about 42% of what HAND floods FEMA leaves dry",
+        "HAND agrees with FEMA on 55% of the county",
+        "HAND is 39% accurate, so 61% of its cells are wrong in the same direction",
+        "FEMA misses 42.5% of the real flood, so HAND is better"
+      ],
+      answer: 0,
+      explain: "Hit rate = share of FEMA's flood HAND also floods (0.7361 ÷ 1.3429). False-alarm ratio = share of HAND's flood FEMA calls dry. CSI = hits ÷ (hits + misses + false alarms), where 1 is perfect. FEMA is the reference here, not the truth being judged.",
+      same: "w08-skill"
+    },
+    {
+      id: "w08-q32",
+      from: "lab",
+      source: "Lab 7 page: Step 6 (count and compare)",
+      type: "mc",
+      prompt: "In Lab 7 Step 6, what does Spatial Join's Join_Count give you for each flood polygon?",
+      choices: [
+        "How many building footprints that flood reaches (413 for the 100-year flood)",
+        "How many wet cells the flood has",
+        "How many times the loop ran",
+        "How many FEMA zones the flood overlaps"
+      ],
+      answer: 0,
+      explain: "Spatial Join counts the Buildings that intersect each flood: 319 for the 10-year flood, rising to 413 for the 100-year and 451 for the 500-year. Area comes from Shape_Area, not the join."
+    },
+    {
+      id: "w08-q33",
+      from: "lab",
+      source: "Lab 7 page: Step 5 note (Why centimeters?)",
+      type: "mc",
+      prompt: "Why does the Flood Loop iterate over H_CM (153) and divide by 100 in the expression, instead of iterating over H_M (1.53)?",
+      choices: [
+        "An output name such as flood_1.53 isn't allowed in a geodatabase",
+        "Raster Calculator can't read decimal numbers",
+        "Centimeters make the flood more accurate than meters",
+        "HAND is stored in centimeters"
+      ],
+      answer: 0,
+      explain: "Iterate Field Values puts the value into output names, and a period isn't allowed in a geodatabase name. Whole centimeters keep names legal; the expression divides by 100 to get meters back. Every threshold is rounded to the centimeter.",
+      same: "w08-cm"
+    },
+    {
+      id: "w08-q34",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "gage-depth",
+      label: "Flood depth h from a gage height"
+    },
+    {
+      id: "w08-q35",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "hand-cells",
+      label: "Which cells flood in HAND"
+    },
+    {
+      id: "w08-q36",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "skill-score",
+      label: "Hit rate, false-alarm ratio or CSI from three areas"
+    },
+    {
+      id: "w08-q37",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "return-period",
+      label: "Chance of at least one T-year flood in n years"
     }
   ]
 });

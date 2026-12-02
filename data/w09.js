@@ -98,6 +98,7 @@ EX.week({
     },
     {
       id: "w09-q05",
+      same: "w09-thiessen-defaults",
       from: "self-check",
       source: "Self-check quiz: Points Into Surfaces",
       type: "mc",
@@ -124,6 +125,7 @@ EX.week({
     },
     {
       id: "w09-q07",
+      same: "w09-holdout",
       from: "self-check",
       source: "Self-check quiz: Points Into Surfaces",
       type: "mc",
@@ -182,6 +184,7 @@ EX.week({
     },
     {
       id: "w09-q11",
+      same: "w09-square",
       from: "self-check",
       source: "Self-check quiz: How Wrong Is the Surface?",
       type: "mc",
@@ -474,6 +477,266 @@ EX.week({
       choices: ["Nugget", "Sill", "Range", "Lag"],
       answer: 2,
       explain: "Nugget = semivariance at near-zero distance. Sill = the plateau where the variogram levels off. Range = the distance at which it reaches the sill, i.e. where points stop being related."
+    },
+    {
+      id: "w09-q37",
+      from: "slides",
+      source: "Week 9 slides: Sampling, Nearest Neighbor and IDW (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "Interpolation predicts values at unsampled points within the region that was sampled. Her height was marked on every birthday, ages 1 to 18. Which estimate is interpolation?",
+      figure: {
+        src: "img/w09/ip-growth-points.png",
+        alt: "Height marks at each birthday from age 1 to 18",
+        credit: "Figure: CE 414 Week 9 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Her height at age 25, from the marks at ages 17 and 18",
+        "Her height at age 12½, from the marks at ages 12 and 13",
+        "Her height on her 12th birthday, read straight off the wall",
+        "Her height at six months, from the marks at ages 1 and 2"
+      ],
+      answer: 1,
+      explain: "Age 12½ is unsampled and lies inside the sampled range of 1 to 18: interpolation. Ages 25 and six months are outside the range, so they're extrapolation, which every method handles badly. The 12th birthday is a sample, read, not predicted."
+    },
+    {
+      id: "w09-q38",
+      from: "slides",
+      source: "Week 9 slides: Sampling, Nearest Neighbor and IDW (What Do You Think?)",
+      type: "mc",
+      prompt: "You have soil type (sand, silt or clay) at 150 sample points and need it mapped everywhere. Which method fits a categorical variable like this?",
+      figure: {
+        src: "img/w09/ip-tp-samples.png",
+        alt: "150 sample points over the study area",
+        credit: "Figure: CE 414 Week 9 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "IDW, since nearby samples should count more than distant ones",
+        "Spline, since it passes exactly through every sampled point",
+        "Thiessen, since each cell takes its nearest sample's class",
+        "Trend surface, since it captures the region's overall pattern"
+      ],
+      answer: 2,
+      explain: "Thiessen gives every cell its nearest sample's value, so every cell gets a real class. IDW would average sand and clay into a class that is neither; a spline bends between numbers and can overshoot; a trend surface is a regression on numbers.",
+      same: "w09-thiessen-categorical"
+    },
+    {
+      id: "w09-q39",
+      from: "slides",
+      source: "Week 9 slides: Kriging and Interpolation Error (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "A station sits farther from Provo than the range of the fitted semivariogram. What does that station tell kriging about Provo?",
+      figure: {
+        src: "img/w09/ie-semivariogram-plain.png",
+        alt: "A semivariogram: dots rising and leveling off at the sill",
+        credit: "Figure: CE 414 Week 9 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "A weight of 1/d², the same rule IDW would give it at that distance",
+        "No more than the regional average of all the stations does",
+        "More than a close station, because far-apart pairs differ the most",
+        "Something, as long as it is one of the 12 nearest points to Provo"
+      ],
+      answer: 1,
+      explain: "Past the range the curve is flat at the sill: a pair that far apart is no more alike than any two places, so the far station adds nothing beyond the regional average. A is IDW's fixed rule. C reads the semivariogram upside down. D mixes up the 12-point search neighborhood with the range."
+    },
+    {
+      id: "w09-q40",
+      from: "slides",
+      source: "Week 9 slides: Kriging and Interpolation Error (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "Your Lab 8 RMSE table reads COUNT below 67,337. What is the most likely cause?",
+      figure: {
+        src: "img/w09/ie-zonal-table.png",
+        alt: "The Zonal Statistics as Table dialog from Lab 8, set up for the RMSE",
+        credit: "Figure: CE 414 Week 9 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "The fitted kriging model was almost all nugget, so cells were dropped",
+        "Squaring turned some errors to zero, and zero cells are not counted",
+        "A surface does not cover the study area: check the Extent setting",
+        "The IDW power was set too high, so cells far from points stayed empty"
+      ],
+      answer: 2,
+      explain: "COUNT is the number of cells averaged, and 67,337 is every cell of True_DEM. Fewer means a surface stops short, usually because the Extent environment wasn't set to True_DEM. An all-nugget fit is flat but still covers every cell; a zero error is still counted; the power changes weights, not coverage.",
+      same: "w09-count"
+    },
+    {
+      id: "w09-q41",
+      from: "lab",
+      source: "Lab 8 page: Step 0 warning",
+      type: "mc",
+      prompt: "Lab 8's Step 0 sets Cell Size, Snap Raster and Extent. Which one, if missing, makes the subtraction in Step 6 compare cells that are offset by part of a cell?",
+      choices: [
+        "Snap Raster",
+        "Cell Size",
+        "Extent",
+        "Output Coordinate System"
+      ],
+      answer: 0,
+      explain: "Without the Snap Raster, IDW and Kriging place their cells wherever their points' box puts them, so the error raster subtracts misaligned cells. Without Cell Size they pick one from the spread of the points; without Extent they fill only the box around the points. None of these reports an error.",
+      same: "w09-env"
+    },
+    {
+      id: "w09-q42",
+      from: "lab",
+      source: "Lab 8 page: Step 0 warning",
+      type: "mc",
+      prompt: "You forget the Cell Size environment in Lab 8. What do IDW and Kriging do?",
+      choices: [
+        "Pick a cell size of their own from the spread of the points",
+        "Refuse to run until a cell size is given",
+        "Use the cell size of the sample point layer, which is 1 m",
+        "Use 30 m, the ArcGIS Pro default for every raster"
+      ],
+      answer: 0,
+      explain: "IDW and Kriging choose a cell size from the extent of the points when the environment isn't set, so the surfaces no longer match True_DEM cell for cell. Lab 9 has the same trap: without the environment IDW picks a much coarser cell than the DEM's.",
+      same: "w09-env"
+    },
+    {
+      id: "w09-q43",
+      from: "lab",
+      source: "Lab 8 page: Step 3 warning",
+      type: "mc",
+      prompt: "Create Thiessen Polygons opens at Output Fields: Only feature ID. What happens if you leave it?",
+      choices: [
+        "The polygons have no RASTERVALU, so the surface can't carry elevations",
+        "Only one polygon is created, for the first point",
+        "The polygons are clipped to the Extent",
+        "Nothing: Polygon to Raster finds the elevations anyway"
+      ],
+      answer: 0,
+      explain: "Only feature ID drops the attributes, and Polygon to Raster then fills its Value field with OBJECTID: a surface of polygon numbers, with no error. Choose All fields in the first tool and RASTERVALU in the second.",
+      same: "w09-thiessen-defaults"
+    },
+    {
+      id: "w09-q44",
+      from: "lab",
+      source: "Lab 8 page: Steps 3 to 5 checks",
+      type: "mc",
+      prompt: "Of Thiessen, IDW and kriging, which can give a cell a value above the highest sample point?",
+      choices: [
+        "Kriging only",
+        "IDW only",
+        "Thiessen and IDW",
+        "All three"
+      ],
+      answer: 0,
+      explain: "Thiessen takes its nearest sample's value, so its range is exactly the samples' range (1,368.7 to 2,886.7 m). IDW is a weighted average, so it can never go above its highest point. Kriging can go beyond its samples; in Lab 8 it happens not to and pulls the peak down a bit more than IDW.",
+      same: "w09-range"
+    },
+    {
+      id: "w09-q45",
+      from: "lab",
+      source: "Lab 8 page: Step 3 check",
+      type: "mc",
+      prompt: "Thiessen_Surface runs from exactly 1,368.7 to 2,886.7 m, the same range as the 2,500 samples. Why exactly?",
+      choices: [
+        "Every cell simply takes the value of its nearest point",
+        "Thiessen is a weighted average, which always matches the sample range",
+        "Polygon to Raster clips values to the sample range",
+        "The Extent environment forces it"
+      ],
+      answer: 0,
+      explain: "A Thiessen cell copies one sample, so it can't create any value that wasn't measured: flat inside each polygon, jumping at every boundary. The true peak (2,896.5 m) is missing because no sample landed on it.",
+      same: "w09-range"
+    },
+    {
+      id: "w09-q46",
+      from: "lab",
+      source: "Lab 8 page: Step 6 check",
+      type: "mc",
+      prompt: "Error_Thiessen has a mean of −0.39 m, yet its RMSE is 28.29 m. Why are the two so different?",
+      choices: [
+        "Positive and negative errors cancel in the mean; squaring makes them all count",
+        "The mean is in meters and the RMSE in square meters",
+        "The RMSE counts more cells than the mean",
+        "One of the two was computed on the wrong raster"
+      ],
+      answer: 0,
+      explain: "Every error raster's mean is under a meter because too-high and too-low cells cancel. That's why Step 7 squares the errors, averages them, and takes the root. The RMSE is back in meters.",
+      same: "w09-square"
+    },
+    {
+      id: "w09-q47",
+      from: "lab",
+      source: "Lab 8 page: Step 1 check",
+      type: "mc",
+      prompt: "The USGS elevation service's pop-up reads 154 at Y Mountain's summit, where the elevation is about 2,897 m. Why?",
+      figure: {
+        src: "img/w09/lab08-service-popup.png",
+        alt: "The elevation service's pop-up at the summit",
+        credit: "Figure: CE 414 Lab 8 page, © Daniel P. Ames, CC BY-NC-SA 4.0"
+      },
+      choices: [
+        "The service sends a hillshade picture by default: 8-bit values from 0 to 255, not elevations",
+        "The service is in feet, and 154 is the summit in hundreds of feet",
+        "The pop-up shows the slope in degrees",
+        "The service is down-sampled to 154 cells across"
+      ],
+      answer: 0,
+      explain: "The service's default raster function turns elevations into a shaded picture on the server before sending it, which is why the pixel type is 8-bit. What comes back depends on the request, and that's why the lab works from a fixed, dated copy of the DEM."
+    },
+    {
+      id: "w09-q48",
+      from: "lab",
+      source: "Lab 8 page: Step 1 note",
+      type: "mc",
+      prompt: "Why does Lab 8 work from a hosted copy of the DEM instead of the live elevation service?",
+      choices: [
+        "An analysis others must check needs a fixed copy with a known date; the service's output depends on the request and can change",
+        "The service is more accurate, so it would make every RMSE zero",
+        "ArcGIS Pro can't interpolate from a service",
+        "The service covers only Utah County"
+      ],
+      answer: 0,
+      explain: "A service is convenient and current, but here it sent a shaded picture in Web Mercator, and the USGS can update it any day. A fixed copy with a known date can be checked and cited."
+    },
+    {
+      id: "w09-q49",
+      from: "lab",
+      source: "Lab 8 page: Step 8 check",
+      type: "mc",
+      prompt: "In Step 8 you change only the IDW power from 2 to 3.225 and rerun. What happens to the three RMSEs?",
+      choices: [
+        "Only the IDW RMSE changes; Thiessen and kriging stay at 28.29 and 14.46",
+        "All three change, since they share the same points",
+        "None change: the power doesn't affect the surface",
+        "Only kriging changes, because it reuses IDW's weights"
+      ],
+      answer: 0,
+      explain: "The power is an IDW setting, so it changes only the IDW surface (20.29 m with power 3.225). Thiessen and kriging don't use it. Changing one knob at a time is how Step 8 tells which choice matters."
+    },
+    {
+      id: "w09-q50",
+      from: "lab",
+      source: "Lab 8 page: Step 8 warning",
+      type: "mc",
+      prompt: "Why does Lab 8 tell you to finish Map 1 before your first run from the tool dialog?",
+      choices: [
+        "A dialog run deletes everything that isn't a parameter, including the three surfaces Map 1 needs",
+        "The tool dialog changes the symbology of every layer",
+        "A dialog run can only be done once per project",
+        "Map 1 must be exported before the model can be validated"
+      ],
+      answer: 0,
+      explain: "Intermediate data from a dialog run are deleted when it finishes; only parameters survive (Lab 5 saw it first). The downloaded inputs are never deleted. Labs 9, 10 and 11 carry the same warning.",
+      same: "dialog-deletes"
+    },
+    {
+      id: "w09-q51",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "idw",
+      label: "IDW estimate by hand"
+    },
+    {
+      id: "w09-q52",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "rmse",
+      label: "RMSE by hand"
     }
   ]
 });

@@ -4,6 +4,7 @@ Usage: python validate.py
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FROM = ("self-check", "reading", "slides", "lab", "hand-calc")
 
 
 def load(path):
@@ -43,6 +44,7 @@ def main():
             (weeks if kind == "week" else exams).append(obj)
 
     ids = set()
+    gens = set(re.findall(r'gen\("([\w-]+)"', open(os.path.join(HERE, "js", "exam-gen.js"), encoding="utf8").read()))
     is_str = lambda s: isinstance(s, str) and s.strip()
     for w in weeks:
         at = "w%02d" % w["num"]
@@ -62,8 +64,24 @@ def main():
             ids.add(q["id"])
             if not q["id"].startswith(at + "-q"):
                 err(f"{where}: id should start with {at}-q")
-            if q.get("from") not in ("self-check", "reading", "hand-calc"):
-                err(f"{where}: from must be self-check, reading or hand-calc")
+            if q.get("from") not in FROM:
+                err(f"{where}: from must be one of {', '.join(FROM)}")
+            if "same" in q and not is_str(q["same"]):
+                err(f"{where}: same must be a tag")
+            fig = q.get("figure")
+            if fig:
+                if not is_str(fig.get("src")) or not os.path.exists(os.path.join(HERE, fig["src"])):
+                    err(f"{where}: figure file {fig.get('src')} not found")
+                for k in ("alt", "credit"):
+                    if not is_str(fig.get(k)):
+                        err(f"{where}: figure needs {k}")
+            if q["type"] == "gen":
+                # Python can't run the generators (validate.mjs does); check the name exists
+                if q.get("gen") not in gens:
+                    err(f"{where}: no generator named {q.get('gen')}")
+                if not is_str(q.get("label")) or not is_str(q.get("source")):
+                    err(f"{where}: a generated question needs a label and a source")
+                continue
             for k in ("prompt", "explain", "source"):
                 if not is_str(q.get(k)):
                     err(f"{where}: missing {k}")
@@ -79,7 +97,7 @@ def main():
                 if not isinstance(q.get("answer"), bool):
                     err(f"{where}: true/false answer must be true or false")
             else:
-                err(f"{where}: type must be mc or tf")
+                err(f"{where}: type must be mc, tf or gen")
 
     for e in exams:
         have = sum(len(w["questions"]) for w in weeks if w["num"] in e["weeks"])

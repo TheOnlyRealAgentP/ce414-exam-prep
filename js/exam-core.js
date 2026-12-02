@@ -4,6 +4,7 @@
    - seeded random numbers, so a test code reproduces the same test
    - buildExam(): the full 100-question, 3-hour practice exam
    - buildDrill(): a shorter test from chosen weeks
+   - buildFromIds(): rebuild a saved test exactly
    Works in the browser (window.EX) and in Node (module.exports) for checks.
    ========================================================================= */
 (function (root) {
@@ -46,18 +47,48 @@
   EX.examById = (id) => EX.exams.find((e) => e.id === id);
   EX.weeksOf = (exam) => exam.weeks.map(EX.weekByNum).filter(Boolean);
 
-  // One test item, with choices shuffled by the test's own random sequence
+  // One test item, with choices shuffled by the test's own random sequence.
+  // A generated hand calculation ({ type: "gen", gen: "idw" }) gets its numbers
+  // from the same sequence, so a test code always gives the same numbers.
   function prepare(r, week, q, n) {
-    const out = { n, week: week.num, id: q.id, type: q.type, prompt: q.prompt, detail: q.detail || "", explain: q.explain, from: q.from, source: q.source || "" };
-    if (q.type === "mc") {
-      const order = r.shuffle(q.choices.map((_, k) => k));
-      out.choices = order.map((k) => q.choices[k]);
-      out.answer = order.indexOf(q.answer);
+    const src = q.type === "gen" ? Object.assign({}, q, EX.gens[q.gen](r), { type: "mc" }) : q;
+    const out = { n, week: week.num, id: q.id, type: src.type, prompt: src.prompt, detail: src.detail || "", explain: src.explain, from: q.from, source: q.source || "", figure: q.figure || null, gen: !!q.gen };
+    if (src.type === "mc") {
+      const order = r.shuffle(src.choices.map((_, k) => k));
+      out.choices = order.map((k) => src.choices[k]);
+      out.answer = order.indexOf(src.answer);
     } else {
-      out.answer = q.answer;
+      out.answer = src.answer;
     }
     return out;
   }
+
+  // Near-duplicates share a `same` tag (a self-check question and the Learning
+  // Suite question built from it, say). Keep only the first of each tag.
+  function onePerGroup(list, taken) {
+    taken = taken || new Set();
+    return list.filter((q) => {
+      if (!q.same) return true;
+      if (taken.has(q.same)) return false;
+      taken.add(q.same);
+      return true;
+    });
+  }
+
+  // Rebuild a test from its saved list of question ids and its seed, so a saved
+  // exam or a missed-question drill always shows the same questions, even after
+  // the question bank grows.
+  EX.findQuestion = (id) => {
+    for (const w of EX.weeks) {
+      const q = w.questions.find((x) => x.id === id);
+      if (q) return { w, q };
+    }
+    return null;
+  };
+  EX.buildFromIds = function (ids, seed) {
+    const r = rng(seed);
+    return ids.map(EX.findQuestion).filter(Boolean).map((it, n) => prepare(r, it.w, it.q, n));
+  };
 
   /* ---------- The full practice exam ----------
      The course says: 100 multiple-choice questions, 1 point each, grouped by
@@ -65,13 +96,19 @@
      each exam file sets a target per week. A week short of questions gives its
      extra places to the other weeks, one at a time, so the total stays at 100.
      Four-choice questions are picked first, since every real question has four. */
-  EX.buildExam = function (examId, seed) {
+  // `seen` (optional) maps question ids to how often you've answered them; the
+  // least-seen questions go first, so back-to-back exams overlap as little as
+  // the bank allows.
+  EX.buildExam = function (examId, seed, seen) {
     const exam = EX.examById(examId);
     const r = rng(seed);
     const weeks = EX.weeksOf(exam);
     const pools = {};
+    const taken = new Set();
+    const times = (q) => (seen && seen[q.id] ? seen[q.id] : 0);
     weeks.forEach((w) => {
-      pools[w.num] = r.shuffle(w.questions).sort((a, b) => rank(b) - rank(a));
+      const order = r.shuffle(w.questions).sort((a, b) => rank(b) - rank(a) || times(a) - times(b));
+      pools[w.num] = onePerGroup(order, taken);
     });
     const take = {};
     let have = 0;
@@ -90,14 +127,15 @@
         }
       }
     }
-    let n = 0;
-    const qs = [];
+    // Pick the questions with this sequence, then build them from their ids, so
+    // the same ids and seed always rebuild exactly this exam (see buildFromIds)
+    const ids = [];
     weeks.forEach((w) => {
-      r.shuffle(pools[w.num].slice(0, take[w.num])).forEach((q) => qs.push(prepare(r, w, q, n++)));
+      r.shuffle(pools[w.num].slice(0, take[w.num])).forEach((q) => ids.push(q.id));
     });
-    return { qs, take };
+    return { qs: EX.buildFromIds(ids, seed), take, ids };
   };
-  const rank = (q) => (q.type === "mc" ? Math.min(q.choices.length, 4) : 2);
+  const rank = (q) => (q.type === "gen" ? 4 : q.type === "mc" ? Math.min(q.choices.length, 4) : 2);
 
   /* ---------- A drill from chosen weeks ----------
      Round-robin across the weeks so each shows up, then grouped by week. */
@@ -108,7 +146,7 @@
         const w = EX.weekByNum(num);
         if (!w) return null;
         const qs = w.questions.filter((q) => !only || q.from === only);
-        return { w, items: r.shuffle(qs) };
+        return { w, items: onePerGroup(r.shuffle(qs)).reverse() };
       })
       .filter((p) => p && p.items.length);
     const picked = [];

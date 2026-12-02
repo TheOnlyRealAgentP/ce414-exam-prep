@@ -39,6 +39,7 @@ EX.week({
     },
     {
       id: "w11-q02",
+      same: "w11-backdir",
       from: "self-check",
       source: "Self-check quiz: What Moved the Line?",
       type: "mc",
@@ -77,6 +78,7 @@ EX.week({
     },
     {
       id: "w11-q05",
+      same: "w11-what-moved",
       from: "self-check",
       source: "Self-check quiz: What Moved the Line?",
       type: "mc",
@@ -91,6 +93,7 @@ EX.week({
     },
     {
       id: "w11-q06",
+      same: "w11-corridor",
       from: "self-check",
       source: "Self-check quiz: What Moved the Line?",
       type: "mc",
@@ -478,6 +481,231 @@ EX.week({
       choices: ["6", "8", "9", "12"],
       answer: 0,
       explain: "Straight across the top: 5 + 5 + 2 = 12. Down, across the bottom and up: 1 + 1 + 1 + 1 + 2 = 6. The cheapest route is longer in cells but cheaper in cost."
+    },
+    {
+      id: "w11-q33",
+      from: "slides",
+      source: "Week 11 slides: Least Cost Paths, Part B (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "In Distance Accumulation, which input decides where the route goes?",
+      figure: {
+        src: "img/w11/lcpb-distance-accumulation.png",
+        alt: "The Distance Accumulation dialog",
+        credit: "Figure: CE 414 Week 11 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "The Input Surface Raster, the DEM the route has to climb over",
+        "The cost raster: the other inputs set its start and what to avoid",
+        "The barrier features alone; the cost raster changes only the total",
+        "The destination point, which pulls the accumulation toward itself"
+      ],
+      answer: 1,
+      explain: "The source says where it starts, the barriers what it must avoid, and the cost raster where it goes. Input Surface Raster measures distance over the terrain's surface, a different question, and Lab 10 leaves it empty. The destination enters only in Optimal Path As Line."
+    },
+    {
+      id: "w11-q34",
+      from: "slides",
+      source: "Week 11 slides: Least Cost Paths, Part B (What Do You Think?)",
+      type: "mc",
+      prompt: "A cell of Lab 10's back direction raster reads 270. What does that tell you?",
+      figure: {
+        src: "img/w11/lcpb-backdirection.jpg",
+        alt: "Lab 10's back direction raster",
+        credit: "Figure: CE 414 Week 11 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "The cheapest total cost of reaching it from the source is 270",
+        "It lies 270 cells, about 8.1 km, from the source at Spanish Fork",
+        "The route home turns through 270 degrees there, almost a full circle",
+        "The cheapest way home from it starts with a step to the west"
+      ],
+      answer: 3,
+      explain: "Back direction is a compass angle toward home: 90 east, 180 south, 270 west, 360 north, 0 at the source. A is the accumulated cost raster, the other output. Neither raster stores a distance or a turn.",
+      same: "w11-backdir"
+    },
+    {
+      id: "w11-q35",
+      from: "slides",
+      source: "Week 11 slides: Least Cost Paths, Part B (Predict First)",
+      type: "mc",
+      prompt: "Change one decision in Lab 10's model. Which one moves the route farthest?",
+      figure: {
+        src: "img/w11/lcpb-factors.jpg",
+        alt: "The four factor scores of Lab 10's cost surface",
+        credit: "Figure: CE 414 Week 11 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Make slope five times as important (Slope_Weight 5)",
+        "Drop the city score",
+        "Drop the existing-line score (Line_Weight 0)",
+        "Take away the lake barrier"
+      ],
+      answer: 2,
+      explain: "Nearly all of the baseline route hugs existing lines, so dropping that score frees it to move kilometers. In a flat valley slope is low almost everywhere the route could go, and the lakes were already avoided by the cost. A weight only moves a route where its factor varies between the candidate routes.",
+      same: "w11-what-moved"
+    },
+    {
+      id: "w11-q36",
+      from: "slides",
+      source: "Week 11 slides: Least Cost Paths, Part B (Key Concept)",
+      type: "mc",
+      prompt: "Where the corridor of routes within 1% of the cheapest is wide, what does that say about the line?",
+      figure: {
+        src: "img/w11/lcpb-corridor.jpg",
+        alt: "A corridor of nearly-as-good routes between two substations",
+        credit: "Figure: CE 414 Week 11 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Its exact path is arbitrary there: many routes cost about the same",
+        "The cost surface needs more scores there before it can pick a route",
+        "The route is most certain there, since so many cells agree on it",
+        "The line has to run down the middle of the band, on the cheapest cells"
+      ],
+      answer: 0,
+      explain: "Each corridor cell carries the cost of the best route forced through it, so a wide band means many nearly-as-cheap routes: the exact line is arbitrary there, and where the band pinches it isn't. The choice moves to reasons the cost surface never saw, like land ownership.",
+      same: "w11-corridor"
+    },
+    {
+      id: "w11-q37",
+      from: "slides",
+      source: "Week 11 slides: Least Cost Paths, Part A (What Do You Think?)",
+      type: "mc",
+      prompt: "Optimal Path As Line draws the route. Where does it start, and what does it follow?",
+      figure: {
+        src: "img/w11/lcpb-accumulation.jpg",
+        alt: "Lab 10's accumulated cost raster with the route",
+        credit: "Figure: CE 414 Week 11 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "At the destination, following the back direction home to the source",
+        "At the source, stepping to the cheapest neighbor cell until it arrives",
+        "At the source, following the lowest accumulated cost to the destination",
+        "At the destination, along the straight line, bending around costly cells"
+      ],
+      answer: 0,
+      explain: "The path is traced backward from the destination along the back direction raster. Stepping greedily from the source can walk into an expensive dead end, which is why every cell's total is needed first. The straight line is never used."
+    },
+    {
+      id: "w11-q38",
+      from: "lab",
+      source: "Lab 10 page: Step 7 warning",
+      type: "mc",
+      prompt: "Lab 10 fails about 40 seconds in with ERROR 010511: Internal error in cost path tracing, and Back_Direction does not have valid statistics. What's the most likely cause?",
+      choices: [
+        "A feature is selected in an input layer, so the model sees only that feature and the source Select finds nothing",
+        "The cost raster has values above 40",
+        "The lake barrier is missing",
+        "The DEM is not projected"
+      ],
+      answer: 0,
+      explain: "Geoprocessing honors selections; a row clicked in an attribute table is a selection. Neither message mentions it. Clear selections (Map ▸ Selection ▸ Clear) after every visit to an attribute table."
+    },
+    {
+      id: "w11-q39",
+      from: "lab",
+      source: "Lab 10 page: Step 2 check",
+      type: "mc",
+      prompt: "Slope_Degrees should run from 0 to 71.81. Yours has a maximum above 90. What happened?",
+      choices: [
+        "Percent rise was chosen instead of Degree",
+        "The DEM wasn't filled",
+        "The Z factor was set to 0",
+        "The Extent environment was missing"
+      ],
+      answer: 0,
+      explain: "Slope in degrees can't exceed 90; percent rise can (45° is 100%). The score table's ranges are in degrees, so percent would push every steep cell into the wrong class."
+    },
+    {
+      id: "w11-q40",
+      from: "lab",
+      source: "Lab 10 page: Step 3 check",
+      type: "mc",
+      prompt: "Why is City_Distance 0 inside every city?",
+      choices: [
+        "A polygon source covers its own cells, so they are zero distance from it",
+        "Cities are NoData in the DEM",
+        "Distance Accumulation skips urban areas",
+        "The cities were made a barrier"
+      ],
+      answer: 0,
+      explain: "Distance is measured to the nearest source cell, and a city polygon's own cells are source cells. Lab 10 keeps cities as a cost (scored 10 near a city), not a barrier."
+    },
+    {
+      id: "w11-q41",
+      from: "lab",
+      source: "Lab 10 page: Step 5 check",
+      type: "mc",
+      prompt: "Cost_Surface runs from 4 to 40 at the default weights. What does a cell with cost 4 mean?",
+      choices: [
+        "It scored 1 (cheapest) on all four factors",
+        "It is 4 cells from the source",
+        "It is 4 km from the nearest road",
+        "It scored 4 on slope and nothing on the rest"
+      ],
+      answer: 0,
+      explain: "Four scores of 1 to 10, each weight 1, sum to 4 to 40. If your range isn't 4 to 40, a weight isn't 1 or a score raster has NoData (a gap in a Reclassify range)."
+    },
+    {
+      id: "w11-q42",
+      from: "lab",
+      source: "Lab 10 page: Step 5 note",
+      type: "mc",
+      prompt: "Why do Lab 10's weights live in the Raster Calculator expression rather than in the Reclassify tables?",
+      choices: [
+        "Reclassify's table can't be a model parameter, but a number in Raster Calculator can",
+        "Raster Calculator is faster than Reclassify",
+        "Reclassify can only output whole numbers from 1 to 10",
+        "Weights must be applied after Distance Accumulation"
+      ],
+      answer: 0,
+      explain: "Making the weights parameters lets each Step 8 run be one change in the tool dialog. Adding weighted scores says a steep cell next to a road is still expensive for being steep; a weight of 2 counts double and 0 removes the factor."
+    },
+    {
+      id: "w11-q43",
+      from: "lab",
+      source: "Lab 10 page: Step 0 check",
+      type: "mc",
+      prompt: "One of your distance rasters isn't 1,719 × 2,124 cells of 30 m like Elevation.tif. What does that mean?",
+      choices: [
+        "The Extent or Cell Size environment wasn't set",
+        "The roads layer has too many features",
+        "Distance Accumulation always outputs 10 m cells",
+        "The source point is outside the box"
+      ],
+      answer: 0,
+      explain: "Every raster the model makes should match Elevation.tif cell for cell. A different size means the environments weren't set, and the four scores won't line up when they're added."
+    },
+    {
+      id: "w11-q44",
+      from: "lab",
+      source: "Lab 10 page: Step 7 warning",
+      type: "mc",
+      prompt: "For Lab 10's maps, why use the downloaded layers with definition queries instead of the model's Major_Roads or Existing_Lines outputs?",
+      choices: [
+        "A dialog run deletes every output that isn't a parameter, including those selections",
+        "Definition queries draw faster",
+        "Model outputs can't be symbolized",
+        "The model's outputs are in a different coordinate system"
+      ],
+      answer: 0,
+      explain: "After a dialog run, Major_Roads, Existing_Lines, the distance and score rasters, Back_Direction and the points are all gone. A definition query holding the same expression as the Select shows the same features and survives.",
+      same: "dialog-deletes"
+    },
+    {
+      id: "w11-q45",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "accum-row",
+      label: "Accumulated cost along a row of cells"
+    },
+    {
+      id: "w11-q46",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "diagonal",
+      label: "A diagonal step's cost"
     }
   ]
 });

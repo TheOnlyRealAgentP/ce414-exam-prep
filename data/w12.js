@@ -26,6 +26,7 @@ EX.week({
   questions: [
     {
       id: "w12-q01",
+      same: "w12-junction",
       from: "self-check",
       source: "Self-check quiz: Along the Roads",
       type: "mc",
@@ -41,6 +42,7 @@ EX.week({
     },
     {
       id: "w12-q02",
+      same: "w12-oneway",
       from: "self-check",
       source: "Self-check quiz: Along the Roads",
       type: "mc",
@@ -55,6 +57,7 @@ EX.week({
     },
     {
       id: "w12-q03",
+      same: "w12-meters-minutes",
       from: "self-check",
       source: "Self-check quiz: Along the Roads",
       type: "mc",
@@ -69,6 +72,7 @@ EX.week({
     },
     {
       id: "w12-q04",
+      same: "w12-factor",
       from: "self-check",
       source: "Self-check quiz: Along the Roads",
       type: "mc",
@@ -84,6 +88,7 @@ EX.week({
     },
     {
       id: "w12-q05",
+      same: "w12-distance-kind",
       from: "self-check",
       source: "Self-check quiz: Along the Roads",
       type: "mc",
@@ -99,6 +104,7 @@ EX.week({
     },
     {
       id: "w12-q06",
+      same: "w12-solve",
       from: "self-check",
       source: "Self-check quiz: Four Minutes Away",
       type: "mc",
@@ -114,6 +120,7 @@ EX.week({
     },
     {
       id: "w12-q07",
+      same: "w12-closest",
       from: "self-check",
       source: "Self-check quiz: Four Minutes Away",
       type: "mc",
@@ -124,6 +131,7 @@ EX.week({
     },
     {
       id: "w12-q08",
+      same: "w12-localloc",
       from: "self-check",
       source: "Self-check quiz: Four Minutes Away",
       type: "mc",
@@ -139,6 +147,7 @@ EX.week({
     },
     {
       id: "w12-q09",
+      same: "w12-buffer",
       from: "self-check",
       source: "Self-check quiz: Four Minutes Away",
       type: "mc",
@@ -169,6 +178,7 @@ EX.week({
     },
     {
       id: "w12-q11",
+      same: "w12-junction",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -184,6 +194,7 @@ EX.week({
     },
     {
       id: "w12-q12",
+      same: "w12-oneway",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -199,6 +210,7 @@ EX.week({
     },
     {
       id: "w12-q13",
+      same: "w12-meters-minutes",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -214,6 +226,7 @@ EX.week({
     },
     {
       id: "w12-q14",
+      same: "w12-factor",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -244,6 +257,7 @@ EX.week({
     },
     {
       id: "w12-q16",
+      same: "w12-distance-kind",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -259,6 +273,7 @@ EX.week({
     },
     {
       id: "w12-q17",
+      same: "w12-solve",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -274,6 +289,7 @@ EX.week({
     },
     {
       id: "w12-q18",
+      same: "w12-closest",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -284,6 +300,7 @@ EX.week({
     },
     {
       id: "w12-q19",
+      same: "w12-localloc",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -299,6 +316,7 @@ EX.week({
     },
     {
       id: "w12-q20",
+      same: "w12-buffer",
       from: "reading",
       source: "Learning Suite Reading Quiz 10",
       type: "mc",
@@ -321,6 +339,234 @@ EX.week({
       choices: ["2.3 km", "3.75 km", "5.6 km", "14.1 km"],
       answer: 1,
       explain: "35 mph × (4/60 h) = 2.33 mi = 3.75 km. That is the buffer the quiz compares with the four-minute service area (which leaves 57.5% of Utah County outside, vs. 3.5% for the buffer)."
+    },
+    {
+      id: "w12-q22",
+      from: "slides",
+      source: "Week 12 slides: Network Analysis, Part A (Key Concept)",
+      type: "mc",
+      prompt: "The engine is at A; the fire is at B, one block away on a street that is one-way toward A. Against the arrow costs 100 × 0.33 = 33 min; around the block, about 1.5 min. Which route does the solver choose?",
+      figure: {
+        src: "img/w12/na-oneway-quiz.png",
+        alt: "Engine at A, fire at B one block away on a one-way street",
+        credit: "Figure: CE 414 Week 12 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Around the block, about 1.5 minutes",
+        "Against the arrow: it is the shortest distance",
+        "No route: a one-way street is a wall",
+        "Against the arrow: fire engines are exempt"
+      ],
+      answer: 0,
+      explain: "The solver minimizes minutes, and 1.5 beats 33. UGRC encodes one-way as a price, not a wall, so the solver goes against the arrow only when every legal way takes even longer. A restriction would make it a wall. The network doesn't know who's driving.",
+      same: "w12-oneway"
+    },
+    {
+      id: "w12-q23",
+      from: "slides",
+      source: "Week 12 slides: Network Analysis, Part B (Discuss with a Neighbor)",
+      type: "mc",
+      prompt: "A city council asks four questions. Which one is a Service Area question?",
+      figure: {
+        src: "img/w12/nab-service-areas.png",
+        alt: "Four-minute service areas around Utah County fire stations",
+        credit: "Figure: CE 414 Week 12 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "For this address, which station's engine arrives first, and how long does it take?",
+        "Where should the next station go to bring the most people inside four minutes?",
+        "How many residents live more than four minutes' drive from any station?",
+        "What is the fastest route from Station 21 to the hospital?"
+      ],
+      answer: 2,
+      explain: "A service area spreads from the facilities and you count what's inside or outside. A is Closest Facility, B is Location-Allocation, D is a Route.",
+      same: "w12-solver"
+    },
+    {
+      id: "w12-q24",
+      from: "slides",
+      source: "Week 12 slides: Network Analysis, Part B (What Do You Think?)",
+      type: "mc",
+      prompt: "Your Lab 11 model runs, but Unserved_Population says about 280,000 people, not the lab's 379,054. Which setting did you most likely miss?",
+      figure: {
+        src: "img/w12/nab-lab11-map2.jpg",
+        alt: "Lab 11 map of unserved census blocks",
+        credit: "Figure: CE 414 Week 12 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Invert Spatial Relationship",
+        "Geometry at Overlaps: Dissolve",
+        "Search Tolerance of 5000 meters",
+        "The Count statistic on GEOID20"
+      ],
+      answer: 0,
+      explain: "Without invert, the selection keeps blocks whose center is inside four minutes, so you summed the people covered: 659,399 − 379,054 = 280,345. Dissolve wouldn't change a center-in selection; tolerance matters only if a station failed to locate; Count changes a column, not the sum.",
+      same: "w12-invert"
+    },
+    {
+      id: "w12-q25",
+      from: "slides",
+      source: "Week 12 slides: Network Analysis, Part B (Key Concept)",
+      type: "mc",
+      prompt: "UGRC's minutes are for typical traffic. An engine running lights and siren drives faster. If the model used the engine's real speed, the share of the county outside four minutes would:",
+      figure: {
+        src: "img/w12/na-impedance.png",
+        alt: "Minutes per kilometer on interstate, highway and local streets",
+        credit: "Figure: CE 414 Week 12 slides, © Daniel P. Ames, CC BY 4.0"
+      },
+      choices: [
+        "Go up",
+        "Stay the same, because the cutoff is still four minutes",
+        "Be impossible to say without running it",
+        "Go down"
+      ],
+      answer: 3,
+      explain: "Faster edges cost fewer minutes, so four minutes reaches farther, covers more blocks, and fewer people are outside. The cutoff is the same, but what four minutes reaches isn't."
+    },
+    {
+      id: "w12-q26",
+      from: "lab",
+      source: "Lab 11 page: Step 0 check",
+      type: "mc",
+      prompt: "Lab 11's roads layer has 41,460 segments, but the network dataset reports 85,272 edges. Why about twice as many?",
+      choices: [
+        "Each road segment is two edges, one for each direction of travel",
+        "Each segment is split at every junction",
+        "Freeways are counted twice, once per lane",
+        "The network includes the census block boundaries"
+      ],
+      answer: 0,
+      explain: "Two edges per segment, one each way, is what lets a one-way street cost 100 times more against the arrow than with it."
+    },
+    {
+      id: "w12-q27",
+      from: "lab",
+      source: "Lab 11 page: Step 3 check",
+      type: "mc",
+      prompt: "After Add Locations, one station's Status reads \"Not located\". What does that mean?",
+      choices: [
+        "It sits farther from a street than the search tolerance, so it isn't on the network",
+        "It has no engine",
+        "It is outside Utah County",
+        "Solve hasn't run yet"
+      ],
+      answer: 0,
+      explain: "Add Locations snaps each facility to the nearest edge within the search tolerance. A station beyond it is left out of every service area. In Lab 11 all 42 locate with Status OK."
+    },
+    {
+      id: "w12-q28",
+      from: "lab",
+      source: "Lab 11 page: Step 4 check",
+      type: "mc",
+      prompt: "Served_Area should be 1 multipart feature, but yours has several. What's wrong?",
+      choices: [
+        "The Cutoffs list still has more than one row",
+        "Invert Spatial Relationship was checked",
+        "Two stations failed to locate",
+        "Solve ran twice"
+      ],
+      answer: 0,
+      explain: "With one cutoff and Geometry at Overlaps set to Dissolve, all 42 stations' areas merge into one shape (194.85 km²). Each extra cutoff row adds a ring of its own."
+    },
+    {
+      id: "w12-q29",
+      from: "lab",
+      source: "Lab 11 page: Background (dissolved)",
+      type: "mc",
+      prompt: "Why are the 42 stations' service areas dissolved into one shape?",
+      choices: [
+        "So a block near two stations isn't counted twice",
+        "So the polygons draw faster",
+        "Because Select Layer By Location only accepts one feature",
+        "To remove the one-way streets"
+      ],
+      answer: 0,
+      explain: "Overlapping areas from neighboring stations would select the same blocks more than once. One dissolved shape answers the question that matters: is this block within four minutes of any station?"
+    },
+    {
+      id: "w12-q30",
+      from: "lab",
+      source: "Lab 11 page: Step 5 note (Why a layer first)",
+      type: "mc",
+      prompt: "Why does the Lab 11 model run Make Feature Layer on Census_Blocks before Select Layer By Location?",
+      choices: [
+        "A selection belongs to a layer; the model's own layer keeps any selection made in the map out of the model",
+        "Select Layer By Location only works on shapefiles",
+        "Make Feature Layer projects the blocks to UTM",
+        "It copies the blocks to a new feature class"
+      ],
+      answer: 0,
+      explain: "Select Layer By Location marks a selection on a layer, and Copy Features copies the marked features. Picking the map's Census_Blocks layer would let a selection you made by hand leak into the model's answer."
+    },
+    {
+      id: "w12-q31",
+      from: "lab",
+      source: "Lab 11 page: Step 5 check",
+      type: "mc",
+      prompt: "Unserved_Population sums to 659,399, the whole county. What happened?",
+      choices: [
+        "The selection was empty, so Copy Features copied every block",
+        "The box was not inverted",
+        "The cutoff was set to 40 minutes",
+        "Dissolve was turned off"
+      ],
+      answer: 0,
+      explain: "Copy Features copies the selection, or every feature when nothing is selected. A sum near 280,000 instead means the selection wasn't inverted (you counted the people inside)."
+    },
+    {
+      id: "w12-q32",
+      from: "lab",
+      source: "Lab 11 page: Step 6 check",
+      type: "mc",
+      prompt: "The 3.75 km buffer (four minutes at 35 mph) says 3.5% of the county is beyond four minutes; the service area says 57.5%. Which statement is right?",
+      choices: [
+        "Both are \"four minutes\"; the buffer reaches across the lake and between roads, so it covers about 5.5 times the area",
+        "The service area must be wrong, because a buffer is exact",
+        "The buffer uses typical traffic and the service area uses the speed limit",
+        "They differ only because the buffer wasn't dissolved"
+      ],
+      answer: 0,
+      explain: "Crow_Area is 1,070.61 km² against the network's 194.85 km². A buffer reaches in every direction at once, including over Utah Lake; an engine must follow the roads.",
+      same: "w12-buffer"
+    },
+    {
+      id: "w12-q33",
+      from: "lab",
+      source: "Lab 11 page: Step 9 (Test the Standard)",
+      type: "mc",
+      prompt: "Raising the cutoff a few minutes past four takes in whole cities; a few more minutes after that adds almost nobody. Why?",
+      choices: [
+        "The stations are in the cities, so once the cities are covered almost nobody is left outside",
+        "The network stops at the county line after six minutes",
+        "Longer cutoffs are rounded down to four",
+        "Service areas shrink as the cutoff grows"
+      ],
+      answer: 0,
+      explain: "The four-minute area is a string of small shapes around the stations. People live where the stations are, so coverage jumps quickly and then flattens. The buffer, meanwhile, covers the lake."
+    },
+    {
+      id: "w12-q34",
+      from: "lab",
+      source: "Lab 11 page: Step 8 warning",
+      type: "mc",
+      prompt: "Which Lab 11 outputs survive a run from the tool dialog, so they can go on your maps?",
+      choices: [
+        "The _Base and _Mine outputs, which are model parameters",
+        "Everything in the Service Area analysis layer",
+        "Only the intermediate Blocks_Net layer",
+        "Nothing: a dialog run deletes all outputs"
+      ],
+      answer: 0,
+      explain: "A dialog run deletes everything that isn't a parameter, including the Service Area layer's contents from the ModelBuilder run. Parameters survive, alongside Crow_Area and the downloaded layers.",
+      same: "dialog-deletes"
+    },
+    {
+      id: "w12-q35",
+      from: "hand-calc",
+      source: "Hand calculation (new numbers on every test)",
+      type: "gen",
+      gen: "minutes-buffer",
+      label: "Minutes at a speed to a buffer distance"
     }
   ]
 });
