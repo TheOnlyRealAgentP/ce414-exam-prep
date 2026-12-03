@@ -367,6 +367,7 @@ EX.week({
     {
       id: "w01-q26",
       from: "hand-calc",
+      eq: ["DD = D + M ÷ 60 + S ÷ 3600"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A coordinate is written 40° 14′ 24″ N. What is it in decimal degrees?",

@@ -163,6 +163,7 @@ EX.week({
     {
       id: "w07-q11",
       from: "hand-calc",
+      eq: ["Elevation (NAVD88) = elevation (NGVD29) + datum shift"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A gage reads the Great Salt Lake at 4,192.00 ft NGVD29. The lake-bottom DEM is in NAVD88, which is 3.48 ft higher at the lake. What level do you flood the DEM at?",

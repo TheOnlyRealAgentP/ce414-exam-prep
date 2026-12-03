@@ -475,6 +475,7 @@ EX.week({
     {
       id: "w11-q32",
       from: "hand-calc",
+      eq: ["Accumulated cost = Σ cost of each cell entered (standing on the source costs 0)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A 2 × 4 grid of entry costs: top row is S, 5, 5, 2 (D) and bottom row is 1, 1, 1, 1. S is top-left and D is top-right. Using four neighbors, where a move costs the cell you enter, what is the accumulated cost at D?",
@@ -694,6 +695,7 @@ EX.week({
     {
       id: "w11-q45",
       from: "hand-calc",
+      eq: ["Cost of a move = cost of the cell entered × distance", "Distance = cell size (straight) or cell size × √2 ≈ 1.414 × cell size (diagonal)"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "accum-row",
@@ -702,6 +704,7 @@ EX.week({
     {
       id: "w11-q46",
       from: "hand-calc",
+      eq: ["Cost of a move = cost of the cell entered × distance", "Distance = cell size (straight) or cell size × √2 ≈ 1.414 × cell size (diagonal)"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "diagonal",

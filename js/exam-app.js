@@ -84,6 +84,12 @@
       ? `<figure class="qfig"><img src="${esc(q.figure.src)}" alt="${esc(q.figure.alt || "")}" loading="lazy" /><figcaption>${esc(q.figure.credit || "")}</figcaption></figure>`
       : "";
 
+  // The equations a hand calculation gives you, like the exam's equation sheet
+  const given = (q) =>
+    q.eq && q.eq.length
+      ? `<div class="given"><span class="given-h">${icon("function")}Given</span>${q.eq.map((e) => `<code>${esc(e)}</code>`).join("")}</div>`
+      : "";
+
   /* ---------- What you've answered before ----------
      hist[id] = { n: times answered, w: times wrong, last: 1 right / 0 wrong }.
      It feeds the "drill what I missed" buttons and puts least-seen questions
@@ -795,6 +801,7 @@
           <div class="tq-head"><span class="qn">${a.i + 1}</span><span class="tag">Week ${q.week} · ${esc(EX.weekByNum(q.week).title)}</span></div>
           <p class="qp">${md(q.prompt)}</p>
           ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+          ${given(q)}
           ${fig(q)}
           <div class="tq-body">${choicesOf(q)
             .map(
@@ -932,6 +939,7 @@
         <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">Week ${q.week} · ${esc(FROM[q.from] || "")}</span></div>
         <p class="qp">${md(q.prompt)}</p>
         ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+        ${given(q)}
         ${fig(q)}
         <div class="tq-body">${choicesOf(q)
           .map(
@@ -1000,6 +1008,7 @@
             <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">${weekLabel(q.week)} · ${esc(FROM[q.from] || "")}</span></div>
             <p class="qp">${md(q.prompt)}</p>
             ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+            ${given(q)}
             ${fig(q)}
             <div class="tq-body">${choicesOf(q)
               .map(([v, t], k) => `<label class="choice"><input type="radio" name="q${i}" value="${v}"/><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></label>`)

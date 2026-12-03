@@ -207,6 +207,7 @@ EX.week({
     {
       id: "w08-q13",
       from: "hand-calc",
+      eq: ["Hit rate = overlap ÷ FEMA area", "False-alarm ratio = (HAND area − overlap) ÷ HAND area", "CSI = overlap ÷ (FEMA area + HAND area − overlap)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Your HAND flood map covers 80 km². FEMA's floodplain covers 100 km². The two overlap by 60 km². What is the CSI?",
@@ -217,6 +218,7 @@ EX.week({
     {
       id: "w08-q14",
       from: "hand-calc",
+      eq: ["Hit rate = overlap ÷ FEMA area", "False-alarm ratio = (HAND area − overlap) ÷ HAND area", "CSI = overlap ÷ (FEMA area + HAND area − overlap)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Same maps (HAND 80 km², FEMA 100 km², overlap 60 km²). What is the false-alarm ratio?",
@@ -542,6 +544,7 @@ EX.week({
     {
       id: "w08-q34",
       from: "hand-calc",
+      eq: ["h = (gage height − zero-flow level) × 0.3048 m/ft"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "gage-depth",
@@ -550,6 +553,7 @@ EX.week({
     {
       id: "w08-q35",
       from: "hand-calc",
+      eq: ["HAND = cell elevation − elevation of the river cell it drains to", "A cell floods when HAND ≤ h"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "hand-cells",
@@ -558,6 +562,7 @@ EX.week({
     {
       id: "w08-q36",
       from: "hand-calc",
+      eq: ["Hit rate = overlap ÷ FEMA area", "False-alarm ratio = (HAND area − overlap) ÷ HAND area", "CSI = overlap ÷ (FEMA area + HAND area − overlap)"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "skill-score",
@@ -566,6 +571,7 @@ EX.week({
     {
       id: "w08-q37",
       from: "hand-calc",
+      eq: ["P(at least one in n years) = 1 − (1 − 1/T)ⁿ"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "return-period",

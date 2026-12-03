@@ -168,6 +168,7 @@ EX.week({
     {
       id: "w03-q12",
       from: "hand-calc",
+      eq: ["NDVI = (NIR − Red) ÷ (NIR + Red)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Landsat bands are stored as integers. A cell has NIR = 200 and Red = 50. After Float on both bands, what is its NDVI?",

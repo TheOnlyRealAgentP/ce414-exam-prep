@@ -451,6 +451,7 @@ EX.week({
     {
       id: "w09-q34",
       from: "hand-calc",
+      eq: ["Estimate = Σ (zᵢ ÷ dᵢᵖ) ÷ Σ (1 ÷ dᵢᵖ)   (p = power)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "IDW with exponent 2. Sample A = 10 m at distance 2, sample B = 30 m at distance 4. What is the estimate?",
@@ -461,6 +462,7 @@ EX.week({
     {
       id: "w09-q35",
       from: "hand-calc",
+      eq: ["RMSE = √( Σ eᵢ² ÷ n )"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Errors at four hold-out points are +3, −4, 0 and +5 m. What is the RMSE?",
@@ -725,6 +727,7 @@ EX.week({
     {
       id: "w09-q51",
       from: "hand-calc",
+      eq: ["Estimate = Σ (zᵢ ÷ dᵢᵖ) ÷ Σ (1 ÷ dᵢᵖ)   (p = power)"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "idw",
@@ -733,6 +736,7 @@ EX.week({
     {
       id: "w09-q52",
       from: "hand-calc",
+      eq: ["RMSE = √( Σ eᵢ² ÷ n )"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "rmse",

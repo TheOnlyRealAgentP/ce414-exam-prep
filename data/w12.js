@@ -333,6 +333,7 @@ EX.week({
     {
       id: "w12-q21",
       from: "hand-calc",
+      eq: ["Distance = speed × time", "1 mile = 1.609 km;  1 minute = 1/60 hour"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A fire engine is assumed to travel 35 mph. About how long a buffer radius matches a 4-minute response in the lab's 'circle' model?",
@@ -563,6 +564,7 @@ EX.week({
     {
       id: "w12-q35",
       from: "hand-calc",
+      eq: ["Distance = speed × time", "1 mile = 1.609 km;  1 minute = 1/60 hour"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "minutes-buffer",

@@ -444,6 +444,7 @@ EX.week({
     {
       id: "w06-q30",
       from: "hand-calc",
+      eq: ["Steepness = drop ÷ distance;  distance = cell size (straight) or cell size × √2 (diagonal)", "D8 codes: E 1, SE 2, S 4, SW 8, W 16, NW 32, N 64, NE 128"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "30 m cells. A cell's drop to its east neighbor is 14 m, to its southeast neighbor 19 m, and to its south neighbor 10 m. Which is its Esri D8 flow direction code?",
@@ -454,6 +455,7 @@ EX.week({
     {
       id: "w06-q31",
       from: "hand-calc",
+      eq: ["Flow accumulation = number of upstream cells that drain into a cell (the cell itself not counted)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "In an Esri flow accumulation grid, a cell receives flow from two neighbors. One neighbor has accumulation 0 and the other has accumulation 4. What is the cell's flow accumulation?",
@@ -464,6 +466,7 @@ EX.week({
     {
       id: "w06-q32",
       from: "hand-calc",
+      eq: ["Area = number of cells × (cell size)²"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "You set a stream threshold of 5,000 cells on a DEM with 10 m cells. What contributing area does that correspond to?",

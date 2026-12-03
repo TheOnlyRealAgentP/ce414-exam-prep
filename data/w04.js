@@ -379,6 +379,7 @@ EX.week({
     {
       id: "w04-q28",
       from: "hand-calc",
+      eq: ["Range = c × t ÷ 2"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A LiDAR pulse takes 6.67 microseconds to return from the ground. About how far away is the ground? (c = 3 × 10⁸ m/s)",

@@ -149,6 +149,7 @@ EX.week({
     {
       id: "w10-q11",
       from: "hand-calc",
+      eq: ["Cut = Σ (ground − grade) × cell area, over cells above grade", "Fill = Σ (grade − ground) × cell area, over cells below grade"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "A level pad covers four 10 m cells with ground heights 100, 100, 100 and 112 m. At what grade does cut equal fill?",
@@ -159,6 +160,7 @@ EX.week({
     {
       id: "w10-q12",
       from: "hand-calc",
+      eq: ["Cut = Σ (ground − grade) × cell area, over cells above grade", "Fill = Σ (grade − ground) × cell area, over cells below grade"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Same pad (ground 100, 100, 100, 112 m on four 10 m cells), designed at a grade of 105 m. What is the earthwork?",
@@ -169,6 +171,7 @@ EX.week({
     {
       id: "w10-q13",
       from: "hand-calc",
+      eq: ["V = L × (A₁ + A₂) ÷ 2"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Cross-sections 50 m apart have cut areas of 40 m² and 60 m². What is the volume by average end area?",
@@ -746,6 +749,7 @@ EX.week({
     {
       id: "w10-q49",
       from: "hand-calc",
+      eq: ["Cut = Σ (ground − grade) × cell area, over cells above grade", "Fill = Σ (grade − ground) × cell area, over cells below grade"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "cut-fill",
@@ -754,6 +758,7 @@ EX.week({
     {
       id: "w10-q50",
       from: "hand-calc",
+      eq: ["Cut = Σ (ground − grade) × cell area, over cells above grade", "Fill = Σ (grade − ground) × cell area, over cells below grade"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "balance-grade",
@@ -762,6 +767,7 @@ EX.week({
     {
       id: "w10-q51",
       from: "hand-calc",
+      eq: ["V = L × (A₁ + A₂) ÷ 2"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "end-area",
@@ -770,6 +776,7 @@ EX.week({
     {
       id: "w10-q52",
       from: "hand-calc",
+      eq: ["Volume = Σ (height × cell area)"],
       source: "Hand calculation (new numbers on every test)",
       type: "gen",
       gen: "raster-volume",

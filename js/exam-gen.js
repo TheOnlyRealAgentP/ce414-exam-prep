@@ -3,7 +3,8 @@
    A week file asks for one with { type: "gen", gen: "idw", ... }. When a test
    is built, the test's own seeded random numbers pick the inputs, so the same
    test code gives the same numbers, and a new test gives new ones.
-   Every generator returns { prompt, detail, choices, answer: 0, explain }.
+   Every generator returns { prompt, detail, choices, answer: 0, explain }. The
+   equations a question gives you are on the week file's question (eq: [...]).
    The wrong choices are the mistakes people really make (forgetting a step,
    swapping cut and fill, the midpoint instead of the mean), never random noise.
    ========================================================================= */
@@ -43,7 +44,6 @@
     const show = (x) => `${fmt(x, 3)} m`;
     return {
       prompt: `The rating gives a gage height of ${fmt(g, 2)} ft for your flow. The rating's zero-flow level is a gage height of 3.20 ft, and the gage datum is 4,493.22 ft above NAVD 88. What flood depth h goes into HAND?`,
-      detail: "h = (gage height − zero-flow level) × 0.3048",
       choices: four(h, [g * 0.3048, g - 3.2, (g + 3.2) * 0.3048], show),
       answer: 0,
       explain: `h = (${fmt(g, 2)} − 3.20) × 0.3048 = ${show(h)}. Depth is measured from the zero-flow level, because HAND is measured from the stream. The datum cancels: h is the difference of two gage heights, so you never add it in.`,
@@ -67,7 +67,6 @@
     const choices = [opts[right], ...opts.filter((_, k) => k !== right)];
     return {
       prompt: `Cell P is at ${fmt(p, 1)} m and drains (D8) to a river cell at ${fmt(pr, 1)} m. Cell Q is at ${fmt(q, 1)} m and drains to a river cell at ${fmt(qr, 1)} m. The flood depth is h = ${fmt(h, 1)} m. Which cells flood in the HAND model?`,
-      detail: "A cell floods when its HAND ≤ h.",
       choices,
       answer: 0,
       explain: `HAND is the cell's elevation minus the river cell it drains to: P = ${fmt(p, 1)} − ${fmt(pr, 1)} = ${fmt(hp, 1)} m, Q = ${fmt(q, 1)} − ${fmt(qr, 1)} = ${fmt(hq, 1)} m. With h = ${fmt(h, 1)} m, a cell floods when its HAND is ${fmt(h, 1)} m or less: ${["only P floods", "only Q floods", "both flood", "neither floods"][right]}. Comparing the raw elevations (lower floods first) is the bathtub mistake.`,
@@ -136,7 +135,6 @@
     const w = pts.map((q) => `1/${q.d}${p === 2 ? "²" : ""}`).join(", ");
     return {
       prompt: `IDW with exponent (power) ${p}. Samples: ${list}. What is the estimate?`,
-      detail: "Weight = 1 ÷ distance^power; estimate = Σ(weight × value) ÷ Σ(weight).",
       choices: four(z, [est(p === 1 ? 2 : 1), mean, near], show),
       answer: 0,
       explain: `Weights ${w}; the weighted average is ${show(z)}. With exponent ${p === 1 ? 2 : 1} it would be ${show(est(p === 1 ? 2 : 1))}: a higher exponent pulls the estimate toward the nearest sample (${near} m). The plain mean (${show(mean)}) is exponent 0. IDW can never leave the range of its samples.`,
@@ -157,7 +155,6 @@
     const show = (x) => `${fmt(x, 2)} m`;
     return {
       prompt: `Errors (truth − surface) at ${n} hold-out points are ${e.map((x) => (x > 0 ? "+" + x : x === 0 ? "0" : "−" + -x)).join(", ")} m. What is the RMSE?`,
-      detail: "Square, then mean, then square root.",
       choices: four(rmse, [me, mae, mse, Math.sqrt(sq.reduce((a, b) => a + b, 0))], show),
       answer: 0,
       explain: `Squares: ${sq.join(", ")}; mean = ${fmt(mse, 2)} m²; root = ${show(rmse)}. The mean error is ${show(me)} because too-high and too-low cancel, which is why RMSE squares first. Stopping before the root leaves square meters.`,
@@ -189,7 +186,7 @@
     const net = cut - fill;
     return {
       prompt: `A level pad at ${grade} m covers nine 10 m cells. Existing ground, row by row (m): ${gridText(g)}. How much cut and how much fill?`,
-      detail: "Δz = ground − design; cell area 100 m².",
+      detail: "Each cell is 10 m × 10 m = 100 m².",
       choices: opts,
       answer: 0,
       explain: `Ground above ${grade} m is cut: ${fmt(cut / 100)} m of Δz × 100 m² = ${fmt(cut)} m³. Ground below is fill: ${fmt(fill / 100)} × 100 = ${fmt(fill)} m³. ${net > 0 ? `${fmt(net)} m³ more is dug than placed, so it is hauled away.` : `${fmt(-net)} m³ more is needed than is dug, so it is trucked in.`} Multiplying by 10 instead of 100 forgets that the cell area is 10 m × 10 m.`,
@@ -221,7 +218,6 @@
     const show = (x) => `${fmt(x)} m³`;
     return {
       prompt: `Two road cross-sections ${L} m apart have ${a1} m² and ${a2} m² of cut. By average end area, how much cut lies between them?`,
-      detail: "V ≈ L × (A₁ + A₂) ÷ 2",
       choices: four(v, [L * (a1 + a2), L * Math.max(a1, a2), (a1 + a2) / 2, L * Math.abs(a1 - a2)], show),
       answer: 0,
       explain: `${L} × (${a1} + ${a2}) ÷ 2 = ${show(v)}. Leaving out the ÷ 2 doubles it.`,
@@ -237,7 +233,6 @@
     const what = n === 1 ? `one ${cs} m cell that stands ${h} m above the base` : `${n} cells of ${cs} m that each stand ${h} m above the base`;
     return {
       prompt: `What is the volume of ${what}?`,
-      detail: "Volume = height × cell area, summed.",
       choices: four(v, [h * cs * n, h * cs * cs * cs * n, (v / 1e3)], show),
       answer: 0,
       explain: `A ${cs} m cell is ${cs * cs} m², so each meter of height is ${cs * cs} m³: ${h} × ${cs * cs}${n > 1 ? ` × ${n}` : ""} = ${show(v)}. Height × cell size (not cell area) is the usual slip. In km³, divide by 1,000³.`,
@@ -286,7 +281,6 @@
     const wrong = metric ? [s * m / 100, (s * m) / 60 / 1.609, s / m] : [(s * m) / 60, (s * m) / 60 / 1.609, (s * 1.609) / m];
     return {
       prompt: `A fire engine is assumed to travel ${s} ${metric ? "km/h" : "mph"}. What buffer distance (radius) matches a ${m}-minute response?`,
-      detail: metric ? "" : "1 mile = 1.609 km",
       choices: four(km, wrong, show),
       answer: 0,
       explain: `${metric ? `${s} km/h` : `${s} mph × 1.609 = ${fmt(s * 1.609, 1)} km/h`}, and ${m} minutes is ${m}/60 of an hour: ${fmt(metric ? s : s * 1.609, 1)} × ${m} ÷ 60 = ${show(km)}. A buffer reaches that far in every direction, across lakes and between roads, so it always looks better covered than the service area for the same minutes.`,

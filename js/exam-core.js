@@ -54,7 +54,7 @@
   // from the same sequence, so a test code always gives the same numbers.
   function prepare(r, week, q, n) {
     const src = q.type === "gen" ? Object.assign({}, q, EX.gens[q.gen](r), { type: "mc" }) : q;
-    const out = { n, week: week.num, id: q.id, type: src.type, prompt: src.prompt, detail: src.detail || "", explain: src.explain, from: q.from, source: q.source || "", figure: q.figure || null, gen: !!q.gen };
+    const out = { n, week: week.num, id: q.id, type: src.type, prompt: src.prompt, detail: src.detail || "", explain: src.explain, from: q.from, source: q.source || "", figure: q.figure || null, gen: !!q.gen, eq: q.eq || null };
     if (src.type === "mc") {
       const order = r.shuffle(src.choices.map((_, k) => k));
       out.choices = order.map((k) => src.choices[k]);

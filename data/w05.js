@@ -182,6 +182,7 @@ EX.week({
     {
       id: "w05-q12",
       from: "hand-calc",
+      eq: ["dz/dx = (z_east − z_west) ÷ 2C,   dz/dy = (z_north − z_south) ÷ 2C   (C = cell size)", "Slope = arctan √( (dz/dx)² + (dz/dy)² )"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Slope at a cell with 10 m cells, by the four-nearest-cells method: east = 108 m, west = 100 m, north = 105 m, south = 101 m. What is the slope?",
@@ -192,6 +193,7 @@ EX.week({
     {
       id: "w05-q13",
       from: "hand-calc",
+      eq: ["Slope (%) = rise ÷ run × 100"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Elevation rises 5 m over a horizontal run of 20 m. What is the slope in percent?",
@@ -202,6 +204,7 @@ EX.week({
     {
       id: "w05-q14",
       from: "hand-calc",
+      eq: ["Fraction of the way from z₁ = (contour − z₁) ÷ (z₂ − z₁)"],
       source: "Hand calculation (written for this guide)",
       type: "mc",
       prompt: "Contour lines are drawn at a 20 m interval. Neighboring cells read 436 m and 445 m. Where does the 440 m contour cross between them?",
