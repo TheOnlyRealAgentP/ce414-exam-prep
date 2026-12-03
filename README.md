@@ -13,7 +13,8 @@ css/exam.css                hub, guide and test styles from the GIS study hub, p
 js/exam-core.js             EX.week()/EX.exam() registry, seeded random, buildExam(), buildDrill(), buildFromIds(), grade()
 js/exam-gen.js              hand calculations with new numbers each test (IDW, RMSE, cut/fill, HAND, CSI, ...)
 img/wNN/                    slide and lab figures used by questions
-js/exam-app.js              hub, study guide, full exam, results and drill views
+js/materials.js             the class slide decks and lab pages for weeks 1–12 (links to the course site)
+js/exam-app.js              hub, study guide, full exam, results, drill, slides-and-labs and viewer views
 
 data/exam1.js, exam2.js     one file per midterm: format, dates, facts, hand-calc list, traps, questions per week
 data/wNN.js                 one file per week: notes for the guide and that week's questions (see below)
@@ -27,6 +28,9 @@ favicon.svg                 same icon as harrisonpstewart.com
 - **Full practice exam** (`#/exam/1`, `#/exam/2`): matches what the course says about the midterms: **100 multiple-choice questions, 1 point each, grouped by week, 3 hours, closed book.** One question at a time, a countdown clock, a question grid and flags. Answers show only after you submit. The exam in progress is saved in this browser, so a reload or a closed tab picks up where you left off, with the clock still running. When time runs out it submits itself.
 - **Results** (`#/results/1`): score by week, every question with the right answer and explanation, and a drill of the ones I missed.
 - **Drills** (`#/drill?w=6,7&n=20&seed=123456&instant=1`): any weeks, 10 to 50 questions, from all sources or one (`only=self-check`, `reading`, `slides`, `lab` or `hand-calc`), with answers as you go or at the end. Same seed, same drill. Drills print with or without an answer key.
+- **Slides and labs** (`#/materials`): every slide deck and lab handout for weeks 1–12, by week. They load in a frame straight from Dr. Ames's course site, so nothing is copied and they always match what's posted. The viewer (`#/view/w08-hand`) has previous/next, full screen and a link out to the course site.
+- **Side by side** (`#/view/w08-hand?with=lab07`): a week's slides next to its lab. `?with=notes` puts that week's study-guide notes beside it instead.
+- **Lab cards** (`#/view/lab07?with=cards`): the lab page with that lab's what-if questions as flip cards beside it. Pick a choice (or press Space) to see the answer and why; "Again" sends a card to the back of the pile. Previous/next go lab to lab. Labs 7–11 have cards; Labs 1–6 have notes only.
 - **Missed last time**: every exam and drill records, in this browser only, whether you got each question right. Each exam card offers a drill of the questions whose last answer was wrong, and a new full exam puts the questions you've seen least first, so back-to-back exams overlap as little as the bank allows. A saved exam keeps its list of question ids, so its results still rebuild exactly after the bank grows.
 
 ## How the full exam picks questions

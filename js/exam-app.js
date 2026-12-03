@@ -6,11 +6,17 @@
      #/exam/1                    the full practice exam in progress (100 questions, 3 hours)
      #/results/1                 results of the last full Exam 1
      #/drill?w=6,7&n=20&seed=123456&only=reading&instant=1
+     #/materials                 class slides and lab pages, by week (#/materials/w08 jumps)
+     #/view/w08-hand?with=lab07  one slide deck or lab page, optionally side by side
    ========================================================================= */
 (function () {
   "use strict";
 
   const EX = window.EX;
+  // An older cached index.html may not load js/materials.js; the viewer is then just empty
+  EX.materials = EX.materials || [];
+  EX.materialById = EX.materialById || (() => null);
+  EX.materialsOf = EX.materialsOf || (() => []);
   const app = document.getElementById("app");
   const exams = () => EX.exams.slice().sort((a, b) => a.id - b.id);
   const weeks = () => EX.weeks.slice().sort((a, b) => a.num - b.num);
@@ -119,15 +125,20 @@
 
   /* ---------- Router ---------- */
   let tick = 0;
+  let keyHandler = null; // the lab cards' keyboard shortcuts, dropped on every route change
   function route() {
     clearInterval(tick);
+    if (keyHandler) document.removeEventListener("keydown", keyHandler);
+    keyHandler = null;
     const h = location.hash.replace(/^#\/?/, "");
     const [path, query] = h.split("?");
     const parts = path.split("/").filter(Boolean);
     const params = new URLSearchParams(query || "");
-    document.body.classList.remove("print-key");
+    document.body.classList.remove("print-key", "wide");
     window.scrollTo(0, 0);
     if (!EX.weeks.length) return renderEmpty();
+    if (parts[0] === "materials") return renderMaterials(parts[1]);
+    if (parts[0] === "view" && EX.materialById(parts[1])) return renderViewer(EX.materialById(parts[1]), params);
     const exam = EX.examById(+parts[1]);
     if (parts[0] === "guide" && exam) return renderGuide(exam, parts[2]);
     if (parts[0] === "exam" && exam) return renderExam(exam);
@@ -159,6 +170,10 @@
           Study guides for both midterms and practice exams in the real format: 100 multiple-choice questions,
           grouped by week, with a 3-hour clock. Shorter drills for any week are below.
         </p>
+        <div class="toolbar">
+          <a class="btn primary" href="#/materials">${icon("presentation-chart")}Slides and labs</a>
+          <a class="btn" href="#/view/${labOf(8)?.id}?with=cards" title="Each lab page with flip cards of its what-if questions beside it">${icon("cards")}Study labs with flip cards</a>
+        </div>
         <div class="meta-row">
           <span class="pill">${icon("question")}<span>${total} questions</span></span>
           <span class="pill">${icon("check-square")}<span>${count("self-check")} from Dr. Ames's self-check quizzes</span></span>
@@ -261,6 +276,7 @@
               </div>
               <div class="ch-actions">
                 <a class="act" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
+                ${EX.materialsOf(w.num).length ? `<a class="act" href="#/materials/${w.id}">${icon("presentation-chart")}Slides${EX.materialsOf(w.num).some((m) => m.kind === "lab") ? " + lab" : ""}</a>` : ""}
                 <a class="act" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
               </div>
             </article>`;
@@ -369,6 +385,7 @@
             <h2><span class="idx">${weekLabel(w.num)}</span>${esc(w.title)}</h2>
             <p class="muted">${esc([w.reading, w.lab].filter(Boolean).join(" · ") || "Lecture week")} · ${w.questions.length} practice questions ·
               <a class="linkish" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">Drill this week</a></p>
+            ${matLinks(w.num)}
             <ul>${w.notes.map(li).join("")}</ul>
           </section>`
           )
@@ -399,6 +416,248 @@
       })
     );
     if (jump) setTimeout(() => document.getElementById(jump)?.scrollIntoView({ block: "start" }), 0);
+  }
+
+  /* =======================================================================
+     Slides and labs. The pages live on Dr. Ames's course site (js/materials.js);
+     this frames them, one at a time or a deck and its lab side by side.
+     ======================================================================= */
+  const matIcon = (m) => icon(m.kind === "lab" ? "flask" : "presentation-chart");
+  const labQs = (num) => (EX.weekByNum(num)?.questions || []).filter((q) => q.from === "lab").length;
+  const labOf = (num) => EX.materialsOf(num).find((m) => m.kind === "lab");
+
+  function matLinks(num) {
+    const ms = EX.materialsOf(num);
+    return ms.length ? `<div class="mat-links">${ms.map((m) => `<a href="#/view/${m.id}">${matIcon(m)}${esc(m.title)}</a>`).join("")}</div>` : "";
+  }
+
+  function renderMaterials(jump) {
+    setTitle("Slides and labs");
+    const card = (w) => `
+      <article class="panel ch mat-card" id="${w.id}">
+        <div class="ch-num">${pad2(w.num)}</div>
+        <h3>${esc(w.title)}</h3>
+        <ul class="mat-list">${EX.materialsOf(w.num)
+          .map((m) => `<li><a href="#/view/${m.id}">${matIcon(m)}<span>${esc(m.title)}</span></a></li>`)
+          .join("") || `<li class="muted">No slides or lab this week</li>`}</ul>
+        <div class="ch-actions">
+          <a class="act" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
+          ${
+            labQs(w.num) && labOf(w.num)
+              ? `<a class="act" href="#/view/${labOf(w.num).id}?with=cards" title="The lab page with flip cards of its what-if questions beside it">${icon("cards")}Lab cards</a>`
+              : ""
+          }
+          <a class="act" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
+        </div>
+      </article>`;
+
+    app.innerHTML = `
+      <nav class="crumbs"><a href="#/">${icon("arrow-left")}Exam prep home</a></nav>
+      <header class="g-head">
+        <div class="eyebrow">CE 414 · Class slides and lab pages</div>
+        <h1>Slides and labs</h1>
+        <p class="lede">Every slide deck and lab handout from weeks 1–12. They load straight from Dr. Ames's course site,
+          so they match what's posted there. Open one to read it here, or put a week's slides and its lab side by side.</p>
+        <nav class="wk-jump" aria-label="Jump to a week">${weeks().map((w) => `<a href="#/materials/${w.id}" data-jump="${w.id}">${weekLabel(w.num)} ${esc(w.title)}</a>`).join("")}</nav>
+      </header>
+      ${exams()
+        .map(
+          (e) => `
+        <h2 class="sec-title">${icon("exam")}${esc(e.title)} · weeks ${e.weeks[0]}–${e.weeks[e.weeks.length - 1]}</h2>
+        <section class="ch-grid">${EX.weeksOf(e).map(card).join("")}</section>`
+        )
+        .join("")}
+      <section class="panel tip">${icon("info")}<div>Slides and lab pages are © Daniel P. Ames and load from
+        <a class="linkish" href="${EX.materialsSite}/" target="_blank" rel="noopener">the CE 414 course site</a>. Nothing is copied here.</div></section>`;
+
+    app.querySelectorAll("[data-jump]").forEach((a) =>
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+    );
+    if (jump) setTimeout(() => document.getElementById(jump)?.scrollIntoView({ block: "start" }), 0);
+  }
+
+  function renderViewer(m, params) {
+    document.body.classList.add("wide");
+    const w = EX.weekByNum(m.week);
+    setTitle(m.title);
+    const sib = EX.materialsOf(m.week);
+    const withId = params.get("with") || "";
+    // The right pane: another deck or lab page, the lab cards, or the week's notes
+    const side = (withId === "cards" && labQs(w.num)) || withId === "notes" ? withId : null;
+    // With the lab cards open, previous/next go lab to lab
+    const all = side === "cards" && m.kind === "lab" ? EX.materials.filter((x) => x.kind === "lab" && labQs(x.week)) : EX.materials;
+    const i = all.indexOf(m);
+    const prev = all[i - 1];
+    const next = all[i + 1];
+    let other = side ? null : EX.materialById(withId);
+    if (other === m) other = null;
+    const pair = sib.find((x) => x.kind !== m.kind);
+    const href = (x, wid) => `#/view/${x.id}${wid ? `?with=${wid}` : ""}`;
+    // In side-by-side, a tab of the same kind changes the left pane, the other kind the right
+    const tabHref = (x) => (side ? href(x, side) : !other ? href(x) : x.kind === m.kind ? href(x, other.id) : href(m, x.id));
+    const nCards = labQs(w.num);
+    const sideTitle = { cards: `Lab cards (${nCards})`, notes: "Week notes" }[side];
+    // Previous/next keep the notes or cards pane open where the next week has one
+    const keep = (x) => (side === "notes" || (side === "cards" && labQs(x.week)) ? side : "");
+    const step = (x, label, ic, after) =>
+      x
+        ? `<a class="btn" href="${href(x, keep(x))}" title="${esc(x.title)}">${after ? "" : icon(ic)}${label}${after ? icon(ic) : ""}</a>`
+        : `<button type="button" class="btn" disabled>${after ? "" : icon(ic)}${label}${after ? icon(ic) : ""}</button>`;
+    const frame = (x) => `
+      <div class="vframe">
+        <div class="vframe-bar"><span>${matIcon(x)}${esc(x.title)}</span>
+          <a href="${esc(x.url)}" target="_blank" rel="noopener" title="Open on the course site">${icon("arrow-square-out")}</a></div>
+        <iframe src="${esc(x.url)}" title="${esc(x.title)}" allow="fullscreen" allowfullscreen></iframe>
+      </div>`;
+
+    app.innerHTML = `
+      <nav class="crumbs"><a href="#/materials/${w.id}">${icon("arrow-left")}Slides and labs</a></nav>
+      <header class="v-head">
+        <div>
+          <div class="eyebrow">${weekLabel(w.num)} · ${esc(w.title)} · Exam ${w.exam}</div>
+          <h1>${esc(other ? `${m.title} + ${other.title}` : side ? `${m.title} + ${sideTitle.replace(/ \(\d+\)$/, "")}` : m.title)}</h1>
+        </div>
+        <div class="toolbar">
+          ${step(prev, "Previous", "arrow-left", false)}
+          ${step(next, "Next", "arrow-right", true)}
+          <button type="button" class="btn" id="v-fs">${icon("corners-out")}Full screen</button>
+          <a class="btn" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
+          ${
+            m.kind === "lab" && labQs(w.num)
+              ? `<a class="btn" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&only=lab&instant=1">${icon("flask")}Lab what-ifs</a>`
+              : `<a class="btn" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>`
+          }
+        </div>
+      </header>
+      <nav class="v-tabs" aria-label="This week's slides and lab">
+        ${sib.map((x) => `<a class="${x === m || x === other ? "on" : ""}" href="${tabHref(x)}">${matIcon(x)}${esc(x.title)}</a>`).join("")}
+        <span class="v-sep" aria-hidden="true"></span>
+        ${nCards ? `<a class="study${side === "cards" ? " on" : ""}" href="${href(m, side === "cards" ? "" : "cards")}">${icon("cards")}Lab cards (${nCards})</a>` : ""}
+        <a class="study${side === "notes" ? " on" : ""}" href="${href(m, side === "notes" ? "" : "notes")}">${icon("note")}Week notes</a>
+        ${
+          other || side
+            ? `<a class="split-btn on" href="${href(m)}">${icon("square")}One at a time</a>`
+            : pair
+              ? `<a class="split-btn" href="${href(m, pair.id)}">${icon("columns")}Side by side with ${pair.kind === "lab" ? "the lab" : "the slides"}</a>`
+              : ""
+        }
+      </nav>
+      <div class="viewer${other || side ? " split" : ""}">${frame(m)}${other ? frame(other) : ""}${
+        side
+          ? `<div class="vframe"><div class="vframe-bar"><span>${icon(side === "cards" ? "cards" : "note")}${esc(sideTitle)} · ${weekLabel(w.num)}</span>
+              <a href="${href(m)}" title="Close this pane">${icon("x")}</a></div><div class="vpane" id="vpane"></div></div>`
+          : ""
+      }</div>
+      <p class="muted v-hint">Click a slide, then use the arrow keys to move through the deck. If a page won't load here,
+        use ${icon("arrow-square-out")} to open it on the course site.</p>`;
+
+    app.querySelector("#v-fs").addEventListener("click", () => {
+      const el = app.querySelector(".viewer");
+      (el.requestFullscreen || el.webkitRequestFullscreen || (() => toast("Full screen isn't available here."))).call(el);
+    });
+    const pane = app.querySelector("#vpane");
+    if (side === "notes") pane.innerHTML = notesPane(w);
+    if (side === "cards") mountCards(pane, w, parseInt(params.get("seed"), 10) || EX.newSeed());
+  }
+
+  const noteLi = (b) =>
+    typeof b === "string" ? `<li>${md(b)}</li>` : `<li>${md(b.text)}<ul>${b.sub.map((s) => `<li>${md(s)}</li>`).join("")}</ul></li>`;
+  function notesPane(w) {
+    return `<div class="vpane-in notes-pane">
+      <p class="muted">${esc([w.reading, w.lab].filter(Boolean).join(" · ") || "Lecture week")}</p>
+      <ul>${w.notes.map(noteLi).join("")}</ul>
+      <p><a class="linkish" href="#/guide/${w.exam}/${w.id}">Open in the study guide</a></p></div>`;
+  }
+
+  /* ---------- Lab cards ----------
+     The week's lab what-if questions as flip cards: read the question, guess,
+     then show the answer and why. "Again" puts the card at the back of the pile.
+     Space shows the answer, 1 = again, 2 = got it (when the page, not a frame, has focus). */
+  function mountCards(el, w, seed) {
+    const ids = EX.rng(seed).shuffle(w.questions.filter((q) => q.from === "lab").map((q) => q.id));
+    const cards = EX.buildFromIds(ids, seed);
+    let queue = cards.map((_, k) => k);
+    let open = false;
+    let picked = null;
+    let got = 0;
+    const missed = new Set();
+
+    function draw() {
+      if (!queue.length) {
+        el.innerHTML = `<div class="vpane-in fc-done">${icon("check-circle")}<h2>All ${cards.length} cards done</h2>
+          <p>${missed.size ? `${missed.size} needed a second look.` : "Every one right the first time."}</p>
+          <div class="toolbar center"><button type="button" class="btn primary" id="lc-again">${icon("shuffle")}Shuffle and go again</button>
+          <a class="btn" href="#/drill?w=${w.num}&n=${Math.min(20, cards.length)}&seed=${EX.newSeed()}&only=lab&instant=1">${icon("lightning")}Quiz me on these</a></div></div>`;
+        el.querySelector("#lc-again").addEventListener("click", () => {
+          const p = new URLSearchParams(location.hash.split("?")[1] || "");
+          p.set("seed", EX.newSeed());
+          location.hash = location.hash.split("?")[0] + "?" + p.toString();
+        });
+        return;
+      }
+      const q = cards[queue[0]];
+      const ok = picked !== null && EX.grade(q, picked);
+      el.innerHTML = `<div class="vpane-in lcard${open ? " open" : ""}">
+        <div class="fc-bar"><span>${got} of ${cards.length} known</span><span>${queue.length} left</span></div>
+        <div class="meter"><i style="width:${Math.round((got / cards.length) * 100)}%"></i></div>
+        <p class="qp">${md(q.prompt)}</p>
+        ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+        ${fig(q)}
+        <div class="lc-choices">${choicesOf(q)
+          .map(([v, t], k) => {
+            const cls = open ? (String(v) === String(q.answer) ? " is-answer" : String(v) === String(picked) ? " wrong" : " dim") : "";
+            return `<button type="button" class="choice${cls}" data-v="${v}" ${open ? "disabled" : ""}><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></button>`;
+          })
+          .join("")}</div>
+        ${
+          open
+            ? `<div class="feedback">${picked !== null ? `<strong>${ok ? icon("check-circle") + "Right" : icon("x-circle") + "Not quite"}</strong>` : ""}
+                <p>${md(q.explain)}</p><p class="src" style="margin:4px 0 0">${esc(q.source)}</p></div>
+              <div class="fc-actions"><button type="button" class="btn again" id="lc-no">${icon("arrow-counter-clockwise")}Again</button><span></span>
+                <button type="button" class="btn got" id="lc-yes">${icon("check")}Got it</button></div>`
+            : `<div class="toolbar"><button type="button" class="btn primary" id="lc-show">${icon("eye")}Show answer</button></div>`
+        }
+        <p class="kbd-hint">Pick a choice or press Space to see the answer · 1 again · 2 got it</p></div>`;
+      el.scrollTop = 0;
+      el.querySelectorAll("[data-v]").forEach((b) =>
+        b.addEventListener("click", () => {
+          picked = q.type === "mc" ? +b.dataset.v : b.dataset.v === "true";
+          reveal();
+        })
+      );
+      el.querySelector("#lc-show")?.addEventListener("click", reveal);
+      el.querySelector("#lc-no")?.addEventListener("click", () => next(false));
+      el.querySelector("#lc-yes")?.addEventListener("click", () => next(true));
+    }
+    function reveal() {
+      open = true;
+      draw();
+    }
+    function next(knew) {
+      const k = queue.shift();
+      // A wrong pick counts as "again", whatever button is pressed
+      if (knew && (picked === null || EX.grade(cards[k], picked))) got++;
+      else {
+        missed.add(k);
+        queue.push(k);
+      }
+      open = false;
+      picked = null;
+      draw();
+    }
+    keyHandler = (ev) => {
+      if (!el.isConnected || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, select, textarea, a, button")) return;
+      if (ev.key === " " && !open && queue.length) {
+        ev.preventDefault();
+        reveal();
+      } else if (open && ev.key === "1") next(false);
+      else if (open && ev.key === "2") next(true);
+    };
+    document.addEventListener("keydown", keyHandler);
+    draw();
   }
 
   /* =======================================================================
