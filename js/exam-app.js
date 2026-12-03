@@ -7,7 +7,8 @@
      #/results/1                 results of the last full Exam 1
      #/drill?w=6,7&n=20&seed=123456&only=reading&instant=1
      #/materials                 class slides and lab pages, by week (#/materials/w08 jumps)
-     #/view/w08-hand?with=lab07  one slide deck or lab page, optionally side by side
+     #/view/w08-hand?with=lab07  one slide deck or lab page, optionally side by side (with=cards|notes)
+     #/cards/all, #/cards/w08    lab flash cards
    ========================================================================= */
 (function () {
   "use strict";
@@ -138,6 +139,7 @@
     window.scrollTo(0, 0);
     if (!EX.weeks.length) return renderEmpty();
     if (parts[0] === "materials") return renderMaterials(parts[1]);
+    if (parts[0] === "cards") return renderCards(parts[1], params);
     if (parts[0] === "view" && EX.materialById(parts[1])) return renderViewer(EX.materialById(parts[1]), params);
     const exam = EX.examById(+parts[1]);
     if (parts[0] === "guide" && exam) return renderGuide(exam, parts[2]);
@@ -172,7 +174,7 @@
         </p>
         <div class="toolbar">
           <a class="btn primary" href="#/materials">${icon("presentation-chart")}Slides and labs</a>
-          <a class="btn" href="#/view/${labOf(8)?.id}?with=cards" title="Each lab page with flip cards of its what-if questions beside it">${icon("cards")}Study labs with flip cards</a>
+          <a class="btn" href="#/cards/all" title="Visual flash cards of the lab what-ifs, Labs 7–11">${icon("cards")}Lab flash cards</a>
         </div>
         <div class="meta-row">
           <span class="pill">${icon("question")}<span>${total} questions</span></span>
@@ -444,7 +446,7 @@
           <a class="act" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
           ${
             labQs(w.num) && labOf(w.num)
-              ? `<a class="act" href="#/view/${labOf(w.num).id}?with=cards" title="The lab page with flip cards of its what-if questions beside it">${icon("cards")}Lab cards</a>`
+              ? `<a class="act" href="#/cards/${w.id}" title="Visual flash cards of this lab's what-ifs">${icon("cards")}Flash cards</a>`
               : ""
           }
           <a class="act" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
@@ -499,7 +501,7 @@
     // In side-by-side, a tab of the same kind changes the left pane, the other kind the right
     const tabHref = (x) => (side ? href(x, side) : !other ? href(x) : x.kind === m.kind ? href(x, other.id) : href(m, x.id));
     const nCards = labQs(w.num);
-    const sideTitle = { cards: `Lab cards (${nCards})`, notes: "Week notes" }[side];
+    const sideTitle = { cards: `Flash cards (${nCards})`, notes: "Week notes" }[side];
     // Previous/next keep the notes or cards pane open where the next week has one
     const keep = (x) => (side === "notes" || (side === "cards" && labQs(x.week)) ? side : "");
     const step = (x, label, ic, after) =>
@@ -535,7 +537,7 @@
       <nav class="v-tabs" aria-label="This week's slides and lab">
         ${sib.map((x) => `<a class="${x === m || x === other ? "on" : ""}" href="${tabHref(x)}">${matIcon(x)}${esc(x.title)}</a>`).join("")}
         <span class="v-sep" aria-hidden="true"></span>
-        ${nCards ? `<a class="study${side === "cards" ? " on" : ""}" href="${href(m, side === "cards" ? "" : "cards")}">${icon("cards")}Lab cards (${nCards})</a>` : ""}
+        ${nCards ? `<a class="study${side === "cards" ? " on" : ""}" href="${href(m, side === "cards" ? "" : "cards")}">${icon("cards")}Flash cards (${nCards})</a>` : ""}
         <a class="study${side === "notes" ? " on" : ""}" href="${href(m, side === "notes" ? "" : "notes")}">${icon("note")}Week notes</a>
         ${
           other || side
@@ -560,7 +562,13 @@
     });
     const pane = app.querySelector("#vpane");
     if (side === "notes") pane.innerHTML = notesPane(w);
-    if (side === "cards") mountCards(pane, w, parseInt(params.get("seed"), 10) || EX.newSeed());
+    if (side === "cards") {
+      pane.innerHTML = `<div class="vpane-in fc-pane"></div>`;
+      mountCards(pane.firstChild, w.questions.filter((q) => q.from === "lab"), parseInt(params.get("seed"), 10) || EX.newSeed(), {
+        scroller: pane,
+        drill: `#/drill?w=${w.num}&n=${Math.min(20, nCards)}&seed=${EX.newSeed()}&only=lab&instant=1`,
+      });
+    }
   }
 
   const noteLi = (b) =>
@@ -572,26 +580,44 @@
       <p><a class="linkish" href="#/guide/${w.exam}/${w.id}">Open in the study guide</a></p></div>`;
   }
 
-  /* ---------- Lab cards ----------
-     The week's lab what-if questions as flip cards: read the question, guess,
-     then show the answer and why. "Again" puts the card at the back of the pile.
-     Space shows the answer, 1 = again, 2 = got it (when the page, not a frame, has focus). */
-  function mountCards(el, w, seed) {
-    const ids = EX.rng(seed).shuffle(w.questions.filter((q) => q.from === "lab").map((q) => q.id));
-    const cards = EX.buildFromIds(ids, seed);
-    let queue = cards.map((_, k) => k);
-    let open = false;
-    let picked = null;
+  /* ---------- Lab flash cards ----------
+     Each lab question becomes a visual card. Front: the lab step, the figure from
+     that step of the lab page (js/lab-cards.js) and the what-if. Back: what happens
+     and why. "Again" puts the card at the back of the pile.
+     Space flips, 1 = again, 2 = got it (when the page, not a frame, has focus). */
+  const labList = () => weeks().filter((w) => labQs(w.num));
+  const cardAnswer = (q) => (q.type === "mc" ? q.choices[q.answer] : q.answer ? "True" : "False");
+  function cardFig(q, small) {
+    const c = (EX.labCards || {})[q.id] || {};
+    const src = q.figure ? q.figure.src : c.img;
+    if (!src) return "";
+    const alt = q.figure ? q.figure.alt : c.alt;
+    const note = q.figure ? q.figure.credit : c.figFrom && c.figFrom !== c.step ? `Figure from ${c.figFrom}` : "";
+    return `<figure class="fc-fig${small ? " small" : ""}"><img src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" />
+      ${small ? "" : `<a class="fc-zoom" href="${esc(src)}" target="_blank" rel="noopener" title="Open the full-size figure">${icon("magnifying-glass-plus")}</a>`}
+      ${note && !small ? `<figcaption>${esc(note)}</figcaption>` : ""}</figure>`;
+  }
+  function cardTag(q) {
+    const c = (EX.labCards || {})[q.id];
+    const lab = c ? c.lab : (q.source.match(/Lab (\d+)/) || [])[1];
+    return `${icon("flask")}<span>Lab ${esc(lab)}${c ? ` · ${esc(c.step)}` : ""}</span>`;
+  }
+
+  function mountCards(el, qs, seed, opts) {
+    opts = opts || {};
+    const cards = EX.rng(seed).shuffle(qs);
+    const queue = cards.map((_, k) => k);
+    let flipped = false;
     let got = 0;
     const missed = new Set();
 
     function draw() {
       if (!queue.length) {
-        el.innerHTML = `<div class="vpane-in fc-done">${icon("check-circle")}<h2>All ${cards.length} cards done</h2>
-          <p>${missed.size ? `${missed.size} needed a second look.` : "Every one right the first time."}</p>
-          <div class="toolbar center"><button type="button" class="btn primary" id="lc-again">${icon("shuffle")}Shuffle and go again</button>
-          <a class="btn" href="#/drill?w=${w.num}&n=${Math.min(20, cards.length)}&seed=${EX.newSeed()}&only=lab&instant=1">${icon("lightning")}Quiz me on these</a></div></div>`;
-        el.querySelector("#lc-again").addEventListener("click", () => {
+        el.innerHTML = `<div class="fc-done">${icon("check-circle")}<h2>All ${cards.length} cards done</h2>
+          <p>${missed.size ? `${missed.size} needed a second look.` : "You knew every one the first time."}</p>
+          <div class="toolbar center"><button type="button" class="btn primary" id="fc-again">${icon("shuffle")}Shuffle and go again</button>
+          ${opts.drill ? `<a class="btn" href="${opts.drill}">${icon("lightning")}Quiz me on these</a>` : ""}</div></div>`;
+        el.querySelector("#fc-again").addEventListener("click", () => {
           const p = new URLSearchParams(location.hash.split("?")[1] || "");
           p.set("seed", EX.newSeed());
           location.hash = location.hash.split("?")[0] + "?" + p.toString();
@@ -599,65 +625,113 @@
         return;
       }
       const q = cards[queue[0]];
-      const ok = picked !== null && EX.grade(q, picked);
-      el.innerHTML = `<div class="vpane-in lcard${open ? " open" : ""}">
+      el.innerHTML = `
         <div class="fc-bar"><span>${got} of ${cards.length} known</span><span>${queue.length} left</span></div>
         <div class="meter"><i style="width:${Math.round((got / cards.length) * 100)}%"></i></div>
-        <p class="qp">${md(q.prompt)}</p>
-        ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
-        ${fig(q)}
-        <div class="lc-choices">${choicesOf(q)
-          .map(([v, t], k) => {
-            const cls = open ? (String(v) === String(q.answer) ? " is-answer" : String(v) === String(picked) ? " wrong" : " dim") : "";
-            return `<button type="button" class="choice${cls}" data-v="${v}" ${open ? "disabled" : ""}><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></button>`;
-          })
-          .join("")}</div>
-        ${
-          open
-            ? `<div class="feedback">${picked !== null ? `<strong>${ok ? icon("check-circle") + "Right" : icon("x-circle") + "Not quite"}</strong>` : ""}
-                <p>${md(q.explain)}</p><p class="src" style="margin:4px 0 0">${esc(q.source)}</p></div>
-              <div class="fc-actions"><button type="button" class="btn again" id="lc-no">${icon("arrow-counter-clockwise")}Again</button><span></span>
-                <button type="button" class="btn got" id="lc-yes">${icon("check")}Got it</button></div>`
-            : `<div class="toolbar"><button type="button" class="btn primary" id="lc-show">${icon("eye")}Show answer</button></div>`
+        <div class="fcard${flipped ? " flipped" : ""}" role="button" tabindex="0" aria-label="Flash card. Click to flip.">
+          <div class="fface front" aria-hidden="${flipped}">
+            <div class="fc-tag">${cardTag(q)}</div>
+            ${cardFig(q)}
+            <p class="fc-q">${md(q.prompt)}</p>
+            ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
+            <span class="fc-hint">Say what happens, then click to flip</span>
+          </div>
+          <div class="fface back" aria-hidden="${!flipped}">
+            <div class="fc-tag">${icon("lightbulb")}<span>What happens</span></div>
+            <p class="fc-a">${md(cardAnswer(q))}</p>
+            <p class="fc-why">${md(q.explain)}</p>
+            ${cardFig(q, true)}
+            <p class="src">${esc(q.source)}</p>
+          </div>
+        </div>
+        <div class="fc-actions">
+          <button type="button" class="btn again" id="fc-no" ${flipped ? "" : "disabled"}>${icon("arrow-counter-clockwise")}Again</button>
+          <button type="button" class="btn${flipped ? "" : " primary"}" id="fc-flip">${icon("arrows-clockwise")}Flip</button>
+          <button type="button" class="btn got" id="fc-yes" ${flipped ? "" : "disabled"}>${icon("check")}Got it</button>
+        </div>
+        <p class="kbd-hint"><kbd>Space</kbd> flip · <kbd>1</kbd> again · <kbd>2</kbd> got it</p>`;
+      // Fetch the next card's figure now, so it's there when you get to it
+      const nq = cards[queue[1]];
+      const nsrc = nq && (nq.figure ? nq.figure.src : (EX.labCards || {})[nq.id]?.img);
+      if (nsrc) new Image().src = nsrc;
+      const card = el.querySelector(".fcard");
+      card.addEventListener("click", (ev) => !ev.target.closest(".fc-zoom") && flip());
+      card.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          flip();
         }
-        <p class="kbd-hint">Pick a choice or press Space to see the answer · 1 again · 2 got it</p></div>`;
-      el.scrollTop = 0;
-      el.querySelectorAll("[data-v]").forEach((b) =>
-        b.addEventListener("click", () => {
-          picked = q.type === "mc" ? +b.dataset.v : b.dataset.v === "true";
-          reveal();
-        })
-      );
-      el.querySelector("#lc-show")?.addEventListener("click", reveal);
-      el.querySelector("#lc-no")?.addEventListener("click", () => next(false));
-      el.querySelector("#lc-yes")?.addEventListener("click", () => next(true));
+      });
+      el.querySelector("#fc-flip").addEventListener("click", flip);
+      el.querySelector("#fc-no").addEventListener("click", () => next(false));
+      el.querySelector("#fc-yes").addEventListener("click", () => next(true));
     }
-    function reveal() {
-      open = true;
-      draw();
+    // Flip in place, so the card turns over instead of being redrawn
+    function flip() {
+      flipped = !flipped;
+      const card = el.querySelector(".fcard");
+      card.classList.toggle("flipped", flipped);
+      card.querySelector(".front").setAttribute("aria-hidden", flipped);
+      card.querySelector(".back").setAttribute("aria-hidden", !flipped);
+      el.querySelector("#fc-no").disabled = !flipped;
+      el.querySelector("#fc-yes").disabled = !flipped;
+      el.querySelector("#fc-flip").classList.toggle("primary", !flipped);
     }
     function next(knew) {
       const k = queue.shift();
-      // A wrong pick counts as "again", whatever button is pressed
-      if (knew && (picked === null || EX.grade(cards[k], picked))) got++;
+      if (knew) got++;
       else {
         missed.add(k);
         queue.push(k);
       }
-      open = false;
-      picked = null;
+      flipped = false;
       draw();
+      if (opts.scroller) opts.scroller.scrollTop = 0;
+      else el.scrollIntoView({ block: "nearest" });
     }
     keyHandler = (ev) => {
-      if (!el.isConnected || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, select, textarea, a, button")) return;
-      if (ev.key === " " && !open && queue.length) {
+      if (!el.isConnected || !queue.length || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, select, textarea, a, button")) return;
+      if (ev.key === " ") {
         ev.preventDefault();
-        reveal();
-      } else if (open && ev.key === "1") next(false);
-      else if (open && ev.key === "2") next(true);
+        flip();
+      } else if (flipped && ev.key === "1") next(false);
+      else if (flipped && ev.key === "2") next(true);
     };
     document.addEventListener("keydown", keyHandler);
     draw();
+  }
+
+  /* ---------- The flash card page: #/cards/all or #/cards/w08 ---------- */
+  function renderCards(key, params) {
+    const list = labList();
+    if (!list.length) return renderHub();
+    const one = key && key !== "all" ? list.find((w) => w.id === key) : null;
+    const ws = one ? [one] : list;
+    const qs = ws.flatMap((w) => w.questions.filter((q) => q.from === "lab"));
+    const seed = parseInt(params.get("seed"), 10) || EX.newSeed();
+    const lab = one && labOf(one.num);
+    setTitle(one ? `${lab ? lab.title.split(":")[0] : weekLabel(one.num)} flash cards` : "Lab flash cards");
+
+    app.innerHTML = `
+      <nav class="crumbs"><a href="#/">${icon("arrow-left")}Exam prep home</a></nav>
+      <header class="g-head small">
+        <div class="eyebrow">Lab flash cards · ${qs.length} cards</div>
+        <h1>${esc(one ? (lab ? lab.title : one.title) : `Labs ${labOf(list[0].num)?.title.match(/\d+/)[0]}–${labOf(list[list.length - 1].num)?.title.match(/\d+/)[0]}, all mixed`)}</h1>
+        <p class="lede">Each card is one lab step: the figure from that step of the lab page and a question about
+          skipping or changing it. Say what happens, then flip.</p>
+        <nav class="wk-jump" aria-label="Pick a lab">
+          <a href="#/cards/all" class="${one ? "" : "on"}">All labs (${list.reduce((s, w) => s + labQs(w.num), 0)})</a>
+          ${list.map((w) => `<a href="#/cards/${w.id}" class="${w === one ? "on" : ""}">${esc(labOf(w.num)?.title.split(":")[0] || weekLabel(w.num))} (${labQs(w.num)})</a>`).join("")}
+        </nav>
+        <div class="toolbar">
+          ${lab ? `<a class="btn" href="#/view/${lab.id}?with=cards">${icon("columns")}Lab page beside the cards</a>` : ""}
+          <a class="btn" href="#/drill?w=${ws.map((w) => w.num).join(",")}&n=${Math.min(20, qs.length)}&seed=${EX.newSeed()}&only=lab&instant=1">${icon("lightning")}Quiz me instead</a>
+        </div>
+      </header>
+      <section class="fc-page" id="fc"></section>`;
+    mountCards(app.querySelector("#fc"), qs, seed, {
+      drill: `#/drill?w=${ws.map((w) => w.num).join(",")}&n=${Math.min(20, qs.length)}&seed=${EX.newSeed()}&only=lab&instant=1`,
+    });
   }
 
   /* =======================================================================
