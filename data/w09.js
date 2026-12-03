@@ -483,6 +483,7 @@ EX.week({
     {
       id: "w09-q37",
       from: "slides",
+      slide: "w09-interpolation#7",
       source: "Week 9 slides: Sampling, Nearest Neighbor and IDW (Discuss with a Neighbor)",
       type: "mc",
       prompt: "Interpolation predicts values at unsampled points within the region that was sampled. Her height was marked on every birthday, ages 1 to 18. Which estimate is interpolation?",
@@ -503,6 +504,7 @@ EX.week({
     {
       id: "w09-q38",
       from: "slides",
+      slide: "w09-interpolation#26",
       source: "Week 9 slides: Sampling, Nearest Neighbor and IDW (What Do You Think?)",
       type: "mc",
       prompt: "You have soil type (sand, silt or clay) at 150 sample points and need it mapped everywhere. Which method fits a categorical variable like this?",
@@ -524,6 +526,7 @@ EX.week({
     {
       id: "w09-q39",
       from: "slides",
+      slide: "w09-interpolation-explorer#14",
       source: "Week 9 slides: Kriging and Interpolation Error (Discuss with a Neighbor)",
       type: "mc",
       prompt: "A station sits farther from Provo than the range of the fitted semivariogram. What does that station tell kriging about Provo?",
@@ -544,6 +547,7 @@ EX.week({
     {
       id: "w09-q40",
       from: "slides",
+      slide: "w09-interpolation-explorer#33",
       source: "Week 9 slides: Kriging and Interpolation Error (Discuss with a Neighbor)",
       type: "mc",
       prompt: "Your Lab 8 RMSE table reads COUNT below 67,337. What is the most likely cause?",

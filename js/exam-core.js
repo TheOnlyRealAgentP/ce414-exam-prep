@@ -46,15 +46,17 @@
   EX.weekByNum = (n) => EX.weeks.find((w) => w.num === n);
   EX.examById = (id) => EX.exams.find((e) => e.id === id);
   EX.weeksOf = (exam) => exam.weeks.map(EX.weekByNum).filter(Boolean);
-  // Lab what-ifs ({ from: "lab" }) are flash cards only: never on a practice exam or drill
-  EX.onTests = (q) => q.from !== "lab";
+  // Lab what-ifs ({ from: "lab" }) are flash cards only, and hand calculations
+  // ({ from: "hand-calc" }) have their own quiz (a drill with only=hand-calc), so
+  // neither is on a full practice exam or an all-sources drill
+  EX.onTests = (q) => q.from !== "lab" && q.from !== "hand-calc";
 
   // One test item, with choices shuffled by the test's own random sequence.
   // A generated hand calculation ({ type: "gen", gen: "idw" }) gets its numbers
   // from the same sequence, so a test code always gives the same numbers.
   function prepare(r, week, q, n) {
     const src = q.type === "gen" ? Object.assign({}, q, EX.gens[q.gen](r), { type: "mc" }) : q;
-    const out = { n, week: week.num, id: q.id, type: src.type, prompt: src.prompt, detail: src.detail || "", explain: src.explain, from: q.from, source: q.source || "", figure: q.figure || null, gen: !!q.gen, eq: q.eq || null };
+    const out = { n, week: week.num, id: q.id, type: src.type, prompt: src.prompt, detail: src.detail || "", explain: src.explain, from: q.from, source: q.source || "", figure: q.figure || null, gen: !!q.gen, eq: q.eq || null, slide: q.slide || null };
     if (src.type === "mc") {
       const order = r.shuffle(src.choices.map((_, k) => k));
       out.choices = order.map((k) => src.choices[k]);
@@ -147,7 +149,7 @@
       .map((num) => {
         const w = EX.weekByNum(num);
         if (!w) return null;
-        const qs = w.questions.filter((q) => EX.onTests(q) && (!only || q.from === only));
+        const qs = w.questions.filter((q) => (only ? q.from === only && only !== "lab" : EX.onTests(q)));
         return { w, items: onePerGroup(r.shuffle(qs)).reverse() };
       })
       .filter((p) => p && p.items.length);

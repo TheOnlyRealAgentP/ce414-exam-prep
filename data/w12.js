@@ -344,6 +344,7 @@ EX.week({
     {
       id: "w12-q22",
       from: "slides",
+      slide: "w12-network-analysis-a#17",
       source: "Week 12 slides: Network Analysis, Part A (Key Concept)",
       type: "mc",
       prompt: "The engine is at A; the fire is at B, one block away on a street that is one-way toward A. Against the arrow costs 100 × 0.33 = 33 min; around the block, about 1.5 min. Which route does the solver choose?",
@@ -365,6 +366,7 @@ EX.week({
     {
       id: "w12-q23",
       from: "slides",
+      slide: "w12-network-analysis-b#8",
       source: "Week 12 slides: Network Analysis, Part B (Discuss with a Neighbor)",
       type: "mc",
       prompt: "A city council asks four questions. Which one is a Service Area question?",
@@ -386,6 +388,7 @@ EX.week({
     {
       id: "w12-q24",
       from: "slides",
+      slide: "w12-network-analysis-b#17",
       source: "Week 12 slides: Network Analysis, Part B (What Do You Think?)",
       type: "mc",
       prompt: "Your Lab 11 model runs, but Unserved_Population says about 280,000 people, not the lab's 379,054. Which setting did you most likely miss?",
@@ -407,6 +410,7 @@ EX.week({
     {
       id: "w12-q25",
       from: "slides",
+      slide: "w12-network-analysis-b#21",
       source: "Week 12 slides: Network Analysis, Part B (Key Concept)",
       type: "mc",
       prompt: "UGRC's minutes are for typical traffic. An engine running lights and siren drives faster. If the model used the engine's real speed, the share of the county outside four minutes would:",

@@ -9,6 +9,7 @@
      #/materials                 class slides and lab pages, by week (#/materials/w08 jumps)
      #/view/w08-hand?with=lab07  one slide deck or lab page, optionally side by side (with=cards|notes)
      #/cards/all, #/cards/w08    lab flash cards
+     #/answers/2                 every Exam 2 question with its answer
    ========================================================================= */
 (function () {
   "use strict";
@@ -90,6 +91,29 @@
       ? `<div class="given"><span class="given-h">${icon("function")}Given</span>${q.eq.map((e) => `<code>${esc(e)}</code>`).join("")}</div>`
       : "";
 
+  // A slide question's own slide: "w08-hand#20" is slide 20 of that deck. It opens
+  // in place (the deck loads only when you open it) or on the course site.
+  function slideBox(q) {
+    if (!q.slide) return "";
+    const [id, n] = q.slide.split("#");
+    const m = EX.materialById(id);
+    if (!m) return "";
+    const url = `${m.url}#${n}`;
+    return `<details class="slide-box"><summary>${icon("presentation-chart")}Show the slide <span class="muted">${esc(m.title)}, slide ${esc(n)}</span></summary>
+      <div class="slide-frame" data-src="${esc(url)}"></div>
+      <a class="linkish" href="${esc(url)}" target="_blank" rel="noopener">Open the deck at this slide${icon("arrow-square-out")}</a></details>`;
+  }
+  document.addEventListener(
+    "toggle",
+    (ev) => {
+      const box = ev.target;
+      if (!box.classList?.contains("slide-box") || !box.open) return;
+      const f = box.querySelector(".slide-frame");
+      if (f && !f.firstChild) f.innerHTML = `<iframe src="${esc(f.dataset.src)}" title="Class slide" loading="lazy" allow="fullscreen" allowfullscreen></iframe>`;
+    },
+    true
+  );
+
   /* ---------- What you've answered before ----------
      hist[id] = { n: times answered, w: times wrong, last: 1 right / 0 wrong }.
      It feeds the "drill what I missed" buttons and puts least-seen questions
@@ -118,7 +142,7 @@
     const hist = store.get("hist", {});
     const byWeek = new Map(weekNums.map((n) => [Number(n), []]));
     Object.entries(hist)
-      .filter(([id, h]) => h.last === 0 && byWeek.has(+id.slice(1, 3)) && EX.findQuestion(id) && EX.onTests(EX.findQuestion(id).q))
+      .filter(([id, h]) => h.last === 0 && byWeek.has(+id.slice(1, 3)) && EX.findQuestion(id) && EX.findQuestion(id).q.from !== "lab")
       .sort((a, b) => b[1].w - a[1].w)
       .forEach(([id]) => byWeek.get(+id.slice(1, 3)).push(id));
     const lists = [...byWeek.values()].filter((l) => l.length);
@@ -151,6 +175,7 @@
     if (parts[0] === "guide" && exam) return renderGuide(exam, parts[2]);
     if (parts[0] === "exam" && exam) return renderExam(exam);
     if (parts[0] === "results" && exam) return renderResults(exam);
+    if (parts[0] === "answers" && exam) return renderAnswers(exam, params);
     if (parts[0] === "drill") return renderDrill(params);
     return renderHub();
   }
@@ -188,7 +213,7 @@
           <span class="pill">${icon("book-open-text")}<span>${count("reading")} from the Learning Suite reading quizzes</span></span>
           <span class="pill">${icon("presentation-chart")}<span>${count("slides")} from the class slides</span></span>
           <span class="pill">${icon("cards")}<span>${count("lab")} lab flash cards (not on tests)</span></span>
-          <span class="pill">${icon("calculator")}<span>${count("hand-calc")} hand calculations</span></span>
+          <span class="pill">${icon("calculator")}<span>${count("hand-calc")} hand calculations (their own quiz)</span></span>
         </div>
         <p class="class-note">${icon("info")}<span>Questions come from Dr. Ames's self-check quizzes, the course's Learning Suite
           reading quizzes, the class slides' discussion questions and hand calculations written for this page (many get new
@@ -215,6 +240,8 @@
               <a class="act" href="#/guide/${e.id}">${icon("book-open")}Study guide</a>
               <button type="button" class="act" data-start="${e.id}">${icon("timer")}Full exam</button>
               <a class="act" href="#/drill?w=${e.weeks.join(",")}&n=20&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
+              <a class="act" href="#/drill?w=${e.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=hand-calc&instant=1" title="Every hand calculation for these weeks, with the equations given">${icon("calculator")}Hand-calc quiz</a>
+              <a class="act" href="#/answers/${e.id}" title="Every question for these weeks with its answer">${icon("list-checks")}All Q&amp;A</a>
               ${missed.length ? `<a class="act" href="#/drill?ids=${missedIds(e.weeks, 50).join(",")}&seed=${EX.newSeed()}&instant=1" title="A drill of up to 50 questions you got wrong the last time you answered them">${icon("arrow-counter-clockwise")}Missed last time (${missed.length})</a>` : ""}
             </div>
           </article>`;
@@ -247,11 +274,11 @@
           </label>
           <label class="field">From
             <select id="b-only">
-              <option value="">All sources</option>
+              <option value="">All quiz questions</option>
               <option value="self-check">Self-check quizzes</option>
               <option value="reading">Reading quizzes</option>
               <option value="slides">Class slides</option>
-              <option value="hand-calc">Hand calculations</option>
+              <option value="hand-calc">Hand calculations only</option>
             </select>
           </label>
           <label class="toggle"><input type="checkbox" id="b-instant" checked /> Show answers as I go</label>
@@ -296,7 +323,8 @@
         <div>
           <strong>How the full exam is built.</strong> Each run picks 100 questions grouped by week, with four-choice
           questions first, since every real question has four, and the ones you've answered least before that. Two
-          versions of the same question never land on one test, and the hand calculations get new numbers each time.
+          versions of the same question never land on one test. Hand calculations have their own quiz (with the
+          equations given and new numbers each time), and the lab what-ifs are flash cards, so neither is on it.
           The course doesn't say how many questions come from each week, so the split is close to even; a week with too
           few questions passes its places to the others.
         </div>
@@ -374,6 +402,8 @@
         <div class="toolbar">
           <button type="button" class="btn primary" data-start="${e.id}">${icon("timer")}Full practice exam</button>
           <a class="btn" href="#/drill?w=${e.weeks.join(",")}&n=20&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill these weeks</a>
+          <a class="btn" href="#/drill?w=${e.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=hand-calc&instant=1">${icon("calculator")}Hand-calc quiz</a>
+          <a class="btn" href="#/answers/${e.id}">${icon("list-checks")}All questions and answers</a>
           <button type="button" class="btn" id="print">${icon("printer")}Print guide</button>
         </div>
         <nav class="wk-jump" aria-label="Jump to a week">${ws.map((w) => `<a href="#/guide/${e.id}/${w.id}" data-jump="${w.id}">${weekLabel(w.num)} ${esc(w.title)}</a>`).join("")}</nav>
@@ -425,6 +455,95 @@
     );
     if (jump) setTimeout(() => document.getElementById(jump)?.scrollIntoView({ block: "start" }), 0);
   }
+
+  /* =======================================================================
+     Every question and its answer, for one exam's weeks (#/answers/2).
+     Filter by source and search the text. A hand calculation shows one set
+     of example numbers; on a quiz it gets new ones.
+     ======================================================================= */
+  function renderAnswers(e, params) {
+    setTitle(`${e.title} questions and answers`);
+    const ws = EX.weeksOf(e);
+    const only = params.get("only") || "";
+    const sources = ["self-check", "reading", "slides", "hand-calc", "lab"].filter((f) => ws.some((w) => w.questions.some((q) => q.from === f)));
+    const label = { "self-check": "Self-check", reading: "Reading quizzes", slides: "Class slides", "hand-calc": "Hand calcs", lab: "Lab flash cards" };
+    const item = (w, q) => {
+      const src = q.type === "gen" ? Object.assign({}, q, EX.gens[q.gen](EX.rng(7)), { type: "mc" }) : q;
+      const text = [src.prompt, src.detail, src.explain, ...(src.choices || [])].join(" ").toLowerCase();
+      return `
+        <article class="panel tq ans-item" data-from="${q.from}" data-text="${esc(text)}">
+          <div class="tq-head"><span class="tag">${weekLabel(w.num)} · ${esc(FROM[q.from] || "")}${q.type === "gen" ? " · example numbers" : ""}</span></div>
+          <p class="qp">${md(src.prompt)}</p>
+          ${src.detail ? `<p class="qdetail">${md(src.detail)}</p>` : ""}
+          ${given(q)}${slideBox(q)}
+          ${fig(q)}
+          <div class="tq-body">${choicesOf(src)
+            .map(([v, t], k) => `<div class="choice${String(v) === String(src.answer) ? " is-answer" : " dim"}"><span class="letter">${src.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></div>`)
+            .join("")}</div>
+          <div class="feedback"><span class="right-ans" style="margin:0">Answer: ${md(keyText(src))}</span>
+            <p>${md(src.explain)}</p><p class="src" style="margin:4px 0 0">${esc(q.source)}</p></div>
+        </article>`;
+    };
+
+    app.innerHTML = `
+      <nav class="crumbs"><a href="#/">${icon("arrow-left")}Exam prep home</a></nav>
+      <header class="g-head">
+        <div class="eyebrow">${esc(e.title)} · every question with its answer</div>
+        <h1>Questions and answers, weeks ${e.weeks[0]}–${e.weeks[e.weeks.length - 1]}</h1>
+        <p class="lede">Every question in the bank for these weeks, with the right answer marked and the reason.
+          Hand calculations show one set of example numbers; on a quiz they get new ones.</p>
+        <div class="ans-tools">
+          <label class="ans-search">${icon("magnifying-glass")}<input type="search" id="a-q" placeholder="Search questions and answers" aria-label="Search questions and answers" /></label>
+          <div class="ans-chips" role="group" aria-label="Show questions from">
+            <button type="button" class="chip-btn${only ? "" : " on"}" data-only="">All</button>
+            ${sources.map((f) => `<button type="button" class="chip-btn${only === f ? " on" : ""}" data-only="${f}">${esc(label[f])}</button>`).join("")}
+          </div>
+          <button type="button" class="btn" id="a-print">${icon("printer")}Print</button>
+        </div>
+        <p class="muted" id="a-count"></p>
+        <nav class="wk-jump" aria-label="Jump to a week">${ws.map((w) => `<a href="#/answers/${e.id}" data-jump="a-${w.id}">${weekLabel(w.num)} ${esc(w.title)}</a>`).join("")}</nav>
+      </header>
+      ${ws
+        .map(
+          (w) => `
+        <section class="ans-week" id="a-${w.id}">
+          <h2 class="sec-title"><span class="idx">${weekLabel(w.num)}</span>${esc(w.title)}</h2>
+          <div class="test">${w.questions.map((q) => item(w, q)).join("")}</div>
+        </section>`
+        )
+        .join("")}`;
+
+    let from = only;
+    const input = app.querySelector("#a-q");
+    function apply() {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      app.querySelectorAll(".ans-item").forEach((el) => {
+        const ok = (!from || el.dataset.from === from) && words.every((x) => el.dataset.text.includes(x));
+        el.hidden = !ok;
+        if (ok) shown++;
+      });
+      app.querySelectorAll(".ans-week").forEach((s) => (s.hidden = !s.querySelector(".ans-item:not([hidden])")));
+      app.querySelector("#a-count").textContent = `${shown} question${shown === 1 ? "" : "s"} shown`;
+    }
+    input.addEventListener("input", apply);
+    app.querySelectorAll("[data-only]").forEach((b) =>
+      b.addEventListener("click", () => {
+        from = b.dataset.only;
+        app.querySelectorAll("[data-only]").forEach((x) => x.classList.toggle("on", x === b));
+        apply();
+      })
+    );
+    app.querySelector("#a-print").addEventListener("click", () => window.print());
+    app.querySelectorAll("[data-jump]").forEach((a) =>
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+    );
+    apply();
+  }
+
 
   /* =======================================================================
      Slides and labs. The pages live on Dr. Ames's course site (js/materials.js);
@@ -801,7 +920,7 @@
           <div class="tq-head"><span class="qn">${a.i + 1}</span><span class="tag">Week ${q.week} · ${esc(EX.weekByNum(q.week).title)}</span></div>
           <p class="qp">${md(q.prompt)}</p>
           ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
-          ${given(q)}
+          ${given(q)}${slideBox(q)}
           ${fig(q)}
           <div class="tq-body">${choicesOf(q)
             .map(
@@ -939,7 +1058,7 @@
         <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">Week ${q.week} · ${esc(FROM[q.from] || "")}</span></div>
         <p class="qp">${md(q.prompt)}</p>
         ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
-        ${given(q)}
+        ${given(q)}${slideBox(q)}
         ${fig(q)}
         <div class="tq-body">${choicesOf(q)
           .map(
@@ -964,7 +1083,7 @@
       // Grouped by week, in bank order, whatever order the ids came in
       const want = new Set(params.get("ids").split(","));
       const ids = [];
-      weeks().forEach((w) => w.questions.forEach((q) => want.has(q.id) && EX.onTests(q) && ids.push(q.id)));
+      weeks().forEach((w) => w.questions.forEach((q) => want.has(q.id) && q.from !== "lab" && ids.push(q.id)));
       qs = EX.buildFromIds(ids, seed);
       nums = [...new Set(qs.map((q) => q.week))];
       title = "Questions I missed";
@@ -975,6 +1094,7 @@
       const n = params.get("n") === "all" ? Infinity : Math.max(1, Math.min(100, parseInt(params.get("n"), 10) || 20));
       qs = EX.buildDrill({ weekNums: nums, count: n, seed, only });
       title = nums.length <= 2 ? nums.map((w) => `${weekLabel(w)}: ${EX.weekByNum(w).title}`).join(" · ") : `Weeks ${nums.join(", ")}`;
+      if (only === "hand-calc") title = `Hand-calculation quiz · ${nums.length <= 2 ? title : `weeks ${nums[0]}–${nums[nums.length - 1]}`}`;
     }
     if (!qs.length) {
       app.innerHTML = `<nav class="crumbs"><a href="#/">${icon("arrow-left")}Exam prep home</a></nav><div class="panel empty">${icon("question")}<p>No questions match that drill.</p></div>`;
@@ -1008,7 +1128,7 @@
             <div class="tq-head"><span class="qn">${i + 1}</span><span class="tag">${weekLabel(q.week)} · ${esc(FROM[q.from] || "")}</span></div>
             <p class="qp">${md(q.prompt)}</p>
             ${q.detail ? `<p class="qdetail">${md(q.detail)}</p>` : ""}
-            ${given(q)}
+            ${given(q)}${slideBox(q)}
             ${fig(q)}
             <div class="tq-body">${choicesOf(q)
               .map(([v, t], k) => `<label class="choice"><input type="radio" name="q${i}" value="${v}"/><span class="letter">${q.type === "mc" ? LETTERS[k] : t[0]}</span><span>${md(t)}</span></label>`)

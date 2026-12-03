@@ -229,6 +229,7 @@ EX.week({
     {
       id: "w08-q15",
       from: "slides",
+      slide: "w08-flood-models#8",
       source: "Week 8 slides: Flood Models (Discuss with a Neighbor)",
       type: "mc",
       prompt: "The bathtub is right for Lake Powell. On the Provo River, you pick one flat water elevation at the gage's 1% flood level. What does the map show?",
@@ -250,6 +251,7 @@ EX.week({
     {
       id: "w08-q16",
       from: "slides",
+      slide: "w08-hand#9",
       source: "Week 8 slides: HAND (Discuss with a Neighbor)",
       type: "mc",
       prompt: "Gages on two different rivers both read a stage of 4 ft today. What can you say about their flow?",
@@ -271,6 +273,7 @@ EX.week({
     {
       id: "w08-q17",
       from: "slides",
+      slide: "w08-hand#15",
       source: "Week 8 slides: HAND (What Do You Think?)",
       type: "mc",
       prompt: "A 100-year flood hit a river last spring. What is the chance that a 100-year flood hits it again this coming year?",
@@ -291,6 +294,7 @@ EX.week({
     {
       id: "w08-q18",
       from: "slides",
+      slide: "w08-hand#21",
       source: "Week 8 slides: HAND (Key Concept)",
       type: "mc",
       prompt: "HAND gives every reach one depth and sends each cell to one river cell by D8. Where would HAND miss ground that FEMA's hydraulic model floods?",
@@ -311,6 +315,7 @@ EX.week({
     {
       id: "w08-q19",
       from: "slides",
+      slide: "w08-hand#14",
       source: "Week 8 slides: HAND (FEMA flood maps)",
       type: "mc",
       prompt: "On FEMA's flood map (the FIRM, now the National Flood Hazard Layer), what do Zone AE and shaded Zone X mark?",
@@ -327,6 +332,7 @@ EX.week({
     {
       id: "w08-q20",
       from: "slides",
+      slide: "w08-hand#20",
       source: "Week 8 slides: Flood Models (the model ladder)",
       type: "mc",
       prompt: "Bathtub, HAND, 1-D hydraulic (HEC-RAS), 2-D hydraulic: which one gives depth and velocity in every cell of a mesh?",
@@ -342,6 +348,7 @@ EX.week({
     {
       id: "w08-q21",
       from: "slides",
+      slide: "w08-flood-models#10",
       source: "Week 8 slides: Flood Models (the model ladder)",
       type: "mc",
       prompt: "What does HAND get right that a bathtub (one flat water elevation) cannot?",
@@ -358,6 +365,7 @@ EX.week({
     {
       id: "w08-q22",
       from: "slides",
+      slide: "w08-hand#12",
       source: "Week 8 slides: HAND (A 100-Year Flood Is a Probability)",
       type: "mc",
       prompt: "Provo's 90-year record of annual peaks has two years (1952 and 1983) above FEMA's 100-year flow. What does that show?",

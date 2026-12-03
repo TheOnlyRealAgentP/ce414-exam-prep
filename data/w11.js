@@ -486,6 +486,7 @@ EX.week({
     {
       id: "w11-q33",
       from: "slides",
+      slide: "w11-least-cost-path-b#8",
       source: "Week 11 slides: Least Cost Paths, Part B (Discuss with a Neighbor)",
       type: "mc",
       prompt: "In Distance Accumulation, which input decides where the route goes?",
@@ -506,6 +507,7 @@ EX.week({
     {
       id: "w11-q34",
       from: "slides",
+      slide: "w11-least-cost-path-b#13",
       source: "Week 11 slides: Least Cost Paths, Part B (What Do You Think?)",
       type: "mc",
       prompt: "A cell of Lab 10's back direction raster reads 270. What does that tell you?",
@@ -527,6 +529,7 @@ EX.week({
     {
       id: "w11-q35",
       from: "slides",
+      slide: "w11-least-cost-path-b#15",
       source: "Week 11 slides: Least Cost Paths, Part B (Predict First)",
       type: "mc",
       prompt: "Change one decision in Lab 10's model. Which one moves the route farthest?",
@@ -548,6 +551,7 @@ EX.week({
     {
       id: "w11-q36",
       from: "slides",
+      slide: "w11-least-cost-path-b#23",
       source: "Week 11 slides: Least Cost Paths, Part B (Key Concept)",
       type: "mc",
       prompt: "Where the corridor of routes within 1% of the cheapest is wide, what does that say about the line?",
@@ -569,6 +573,7 @@ EX.week({
     {
       id: "w11-q37",
       from: "slides",
+      slide: "w11-least-cost-path#18",
       source: "Week 11 slides: Least Cost Paths, Part A (What Do You Think?)",
       type: "mc",
       prompt: "Optimal Path As Line draws the route. Where does it start, and what does it follow?",

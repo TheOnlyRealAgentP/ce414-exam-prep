@@ -493,6 +493,7 @@ EX.week({
     {
       id: "w10-q34",
       from: "slides",
+      slide: "w10-cut-and-fill#12",
       source: "Week 10 slides: Cut and Fill (Discuss with a Neighbor)",
       type: "mc",
       prompt: "A level pad sits on a grid of ground cells. At what grade do cut and fill balance?",
@@ -514,6 +515,7 @@ EX.week({
     {
       id: "w10-q35",
       from: "slides",
+      slide: "w10-cut-and-fill#15",
       source: "Week 10 slides: Cut and Fill (What Do You Think?)",
       type: "mc",
       prompt: "The grid method says a pad has 700 m³ of cut. Which volume is that number?",
@@ -535,6 +537,7 @@ EX.week({
     {
       id: "w10-q36",
       from: "slides",
+      slide: "w10-raster-volumes#7",
       source: "Week 10 slides: Volumes with Rasters (Discuss with a Neighbor)",
       type: "mc",
       prompt: "You sum height × cell area on a DEM still in latitude and longitude. What is wrong with the answer?",
@@ -556,6 +559,7 @@ EX.week({
     {
       id: "w10-q37",
       from: "slides",
+      slide: "w10-raster-volumes#13",
       source: "Week 10 slides: Volumes with Rasters (What Do You Think?)",
       type: "mc",
       prompt: "Why does Lab 9 build the butte's base by interpolation instead of using one flat elevation?",
@@ -577,6 +581,7 @@ EX.week({
     {
       id: "w10-q38",
       from: "slides",
+      slide: "w10-raster-volumes#18",
       source: "Week 10 slides: Volumes with Rasters (Key Concept)",
       type: "mc",
       prompt: "Your outline's area times its mean height is far from your summed volume. What does that tell you?",
