@@ -108,7 +108,11 @@
     const times = (q) => (seen && seen[q.id] ? seen[q.id] : 0);
     weeks.forEach((w) => {
       const order = r.shuffle(w.questions).sort((a, b) => rank(b) - rank(a) || times(a) - times(b));
-      pools[w.num] = onePerGroup(order, taken);
+      const ordered = onePerGroup(order, taken);
+      // labMin: each week starts with this many lab questions ("what happens if you
+      // skip or change this step"), the kind Midterm 1 asked most
+      const labs = ordered.filter((q) => q.from === "lab").slice(0, exam.labMin || 0);
+      pools[w.num] = labs.concat(ordered.filter((q) => !labs.includes(q)));
     });
     const take = {};
     let have = 0;

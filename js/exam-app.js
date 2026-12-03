@@ -15,7 +15,7 @@
   const exams = () => EX.exams.slice().sort((a, b) => a.id - b.id);
   const weeks = () => EX.weeks.slice().sort((a, b) => a.num - b.num);
   const pad2 = (n) => String(n).padStart(2, "0");
-  const FROM = { "self-check": "Self-check", reading: "Reading quiz", slides: "Class slides", lab: "Lab page", "hand-calc": "Hand calc" };
+  const FROM = { "self-check": "Self-check", reading: "Reading quiz", slides: "Class slides", lab: "Lab what-if", "hand-calc": "Hand calc" };
 
   /* ---------- Helpers ---------- */
   const esc = (s) =>
@@ -228,7 +228,7 @@
               <option value="self-check">Self-check quizzes</option>
               <option value="reading">Reading quizzes</option>
               <option value="slides">Class slides</option>
-              <option value="lab">Lab pages</option>
+              <option value="lab">Lab what-ifs</option>
               <option value="hand-calc">Hand calculations</option>
             </select>
           </label>

@@ -706,6 +706,126 @@ EX.week({
       type: "gen",
       gen: "diagonal",
       label: "A diagonal step's cost"
+    },
+    {
+      id: "w11-q47",
+      from: "lab",
+      source: "Lab 10 page: Step 1 what-if",
+      type: "mc",
+      prompt: "Your Major_Roads output has 8,937 features, the same as Roads. What happened, and what does it do to the road score?",
+      choices: [
+        "Everything is fine",
+        "The SQL expression wasn't applied, so every road counts as major, and Road_Score is low almost everywhere",
+        "Roads were deleted",
+        "The roads were converted to a raster"
+      ],
+      answer: 1,
+      explain: "The check is 1,377 major roads. An output the same size as its input means the Select did nothing. With every street a major road, almost every cell is near one, and the road factor stops telling routes apart."
+    },
+    {
+      id: "w11-q48",
+      from: "lab",
+      source: "Lab 10 page: Step 3 what-if",
+      type: "mc",
+      prompt: "In Distance Accumulation you pick the downloaded Roads layer instead of the model's Major_Roads. What does that skip?",
+      choices: [
+        "Nothing",
+        "The Select: distances are measured to every road, not just major ones",
+        "The cost raster",
+        "The barrier"
+      ],
+      answer: 1,
+      explain: "A map layer in that slot bypasses Step 1's Select. Pick the model's own Major_Roads and Existing_Lines from the input list."
+    },
+    {
+      id: "w11-q49",
+      from: "lab",
+      source: "Lab 10 page: Step 8 what-if",
+      type: "mc",
+      prompt: "You run a Line_Weight of 0.01 instead of 1. The route is 53.70 km with accumulated cost 651,007 (baseline 55.72 km, 742,670). Why shorter and cheaper?",
+      choices: [
+        "The lakes stopped being barriers",
+        "The existing lines matter almost nothing now, so the route stops detouring to hug them and runs closer to the straight line",
+        "Slope became more important and pushed the route into the mountains",
+        "The source and destination moved"
+      ],
+      answer: 1,
+      explain: "The existing-line score is what holds the baseline route beside the lines. Weaken it and the route goes more directly. The cost falls because the line term adds less everywhere."
+    },
+    {
+      id: "w11-q50",
+      from: "lab",
+      source: "Lab 10 page: Step 8 what-if",
+      type: "mc",
+      prompt: "You set Slope_Weight to 0. What do you expect?",
+      choices: [
+        "The route jumps into the mountains",
+        "Very little change, because the route runs on flat valley floor where slope scores 1 almost everywhere",
+        "The route can't be computed",
+        "The route becomes the straight line"
+      ],
+      answer: 1,
+      explain: "A weight only moves the route where its factor differs between candidate routes. In this flat valley, slope is about the same on every route the line could take."
+    },
+    {
+      id: "w11-q51",
+      from: "lab",
+      source: "Lab 10 page: Step 5 what-if",
+      type: "mc",
+      prompt: "Your Cost_Surface runs from 0 to 40 instead of 4 to 40. What does that tell you?",
+      choices: [
+        "The weights are fine",
+        "A weight isn't 1 (a weight of 0 can drop a term to zero) or a score raster has NoData or gaps",
+        "Distance Accumulation ran first",
+        "The lakes were added to the cost"
+      ],
+      answer: 1,
+      explain: "At weights of 1, the lowest a cell can score is 1 + 1 + 1 + 1 = 4 and the highest 40. Anything else means a weight was changed or a score is missing."
+    },
+    {
+      id: "w11-q52",
+      from: "lab",
+      source: "Lab 10 page: Step 4 what-if",
+      type: "mc",
+      prompt: "A cell is exactly 1,000 m from a major road. What road score does it get?",
+      choices: [
+        "1",
+        "3",
+        "6",
+        "NoData"
+      ],
+      answer: 0,
+      explain: "In Reclassify, a value exactly on a break goes to the lower range: 0–1000 scores 1."
+    },
+    {
+      id: "w11-q53",
+      from: "lab",
+      source: "Lab 10 page: Step 4 what-if",
+      type: "mc",
+      prompt: "You reverse the City_Score table, giving 1 within 1 km of a city and 10 beyond 5 km. What does the route do?",
+      choices: [
+        "Nothing changes",
+        "It is pulled into the cities, the opposite of what you meant",
+        "It fails",
+        "It follows only roads"
+      ],
+      answer: 1,
+      explain: "High means undesirable, and the algorithm minimizes. Reverse a table and you get an exact answer to the wrong question: a route that seeks out what you meant to avoid."
+    },
+    {
+      id: "w11-q54",
+      from: "lab",
+      source: "Lab 10 page: Step 6 what-if",
+      type: "mc",
+      prompt: "A step across one 30 m cell with cost 4 adds 120 to Accumulated_Cost. How much does a step across a 30 m cell of cost 10 add?",
+      choices: [
+        "10",
+        "40",
+        "300",
+        "3,000"
+      ],
+      answer: 2,
+      explain: "Accumulated cost is cost × meters: 10 × 30 = 300."
     }
   ]
 });

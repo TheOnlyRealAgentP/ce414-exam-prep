@@ -567,6 +567,141 @@ EX.week({
       type: "gen",
       gen: "minutes-buffer",
       label: "Minutes at a speed to a buffer distance"
+    },
+    {
+      id: "w12-q36",
+      from: "lab",
+      source: "Lab 11 page: Step 5 what-if",
+      type: "mc",
+      prompt: "You leave Invert spatial relationship unchecked in Select Layer By Location. What does Unserved_Population show?",
+      choices: [
+        "379,054, as expected",
+        "About 280,000: the people inside four minutes, not outside",
+        "659,399",
+        "Zero"
+      ],
+      answer: 1,
+      explain: "Without the inversion you select blocks whose center is in the service area, the served people. 659,399 − 379,054 = 280,345."
+    },
+    {
+      id: "w12-q37",
+      from: "lab",
+      source: "Lab 11 page: Step 6 what-if",
+      type: "mc",
+      prompt: "In the straight-line comparison you clear the map selection before Summary Statistics. What does Crow_Population read?",
+      choices: [
+        "23,203",
+        "659,399, because the tool ran on the whole layer",
+        "0",
+        "379,054"
+      ],
+      answer: 1,
+      explain: "A tool run on a layer with a selection uses only the selected features. Clear it too early and Summary Statistics sums every block."
+    },
+    {
+      id: "w12-q38",
+      from: "lab",
+      source: "Lab 11 page: Step 2 what-if",
+      type: "mc",
+      prompt: "You set Travel Direction to Toward facilities instead of Away from facilities. Why can the service area change?",
+      choices: [
+        "It can't; distance is symmetric",
+        "One-way streets cost 100 times more the wrong way, so driving to a station and driving from it give different minutes",
+        "Toward facilities ignores the cutoff",
+        "Toward facilities uses Length"
+      ],
+      answer: 1,
+      explain: "On a two-way network, direction wouldn't matter. With one-way penalties, an engine leaving the station takes different streets than a car driving to it. The engine drives away from the station."
+    },
+    {
+      id: "w12-q39",
+      from: "lab",
+      source: "Lab 11 page: Step 8 what-if",
+      type: "mc",
+      prompt: "At 4.08 minutes the share outside is 56.2%; at 4.00 it's 57.5%. About how much does the share fall per added minute right at four minutes?",
+      choices: [
+        "0.16 percentage points",
+        "1.3 percentage points",
+        "About 16 percentage points",
+        "No change"
+      ],
+      answer: 2,
+      explain: "57.5 − 56.2 = 1.3 points over 0.08 minutes, about 16 points per minute. The answer is very sensitive to the standard right at four minutes."
+    },
+    {
+      id: "w12-q40",
+      from: "lab",
+      source: "Lab 11 page: Step 3 what-if",
+      type: "mc",
+      prompt: "You lower Add Locations' Search Tolerance from 5,000 m to 10 m. What can happen?",
+      choices: [
+        "Nothing",
+        "Stations farther than 10 m from a street get Status \"Not located\" and are left out, so the served area shrinks",
+        "Every station is snapped to the freeway",
+        "The cutoff doubles"
+      ],
+      answer: 1,
+      explain: "The tolerance is how far a station may be from a street and still be snapped to it. A station that isn't located serves nobody in the solve."
+    },
+    {
+      id: "w12-q41",
+      from: "lab",
+      source: "Lab 11 page: Step 2 what-if",
+      type: "mc",
+      prompt: "The network carries two costs, TravelMinutes and Length (meters). If the analysis used Length with a cutoff of 4, what would happen?",
+      choices: [
+        "The same answer",
+        "The cutoff would be 4 meters, so almost nothing would be served",
+        "The cutoff would be 4 km",
+        "Solve would convert it to minutes"
+      ],
+      answer: 1,
+      explain: "The cutoff is in the units of the impedance. A response standard is written in minutes, so the lab uses TravelMinutes."
+    },
+    {
+      id: "w12-q42",
+      from: "lab",
+      source: "Lab 11 page: Step 9 what-if",
+      type: "mc",
+      prompt: "UGRC's minutes are for typical traffic, not an engine with lights and siren. Which way does that push the share of people outside four minutes?",
+      choices: [
+        "Too low",
+        "Too high: real engines drive faster, so they reach more people in four minutes",
+        "No effect",
+        "It depends on the census"
+      ],
+      answer: 1,
+      explain: "If engines actually move faster than typical traffic, the true four-minute area is bigger and fewer people are outside it than the model says."
+    },
+    {
+      id: "w12-q43",
+      from: "lab",
+      source: "Lab 11 page: Step 9 what-if",
+      type: "mc",
+      prompt: "The stations layer was last updated in 2022. If stations have opened since, which way is the model's share outside off?",
+      choices: [
+        "Too low",
+        "Too high, because new stations would cover more people",
+        "No effect",
+        "It moves the county boundary"
+      ],
+      answer: 1,
+      explain: "Missing stations means missing service areas, so the model counts some covered people as outside."
+    },
+    {
+      id: "w12-q44",
+      from: "lab",
+      source: "Lab 11 page: Step 5 what-if",
+      type: "mc",
+      prompt: "A block is \"covered\" when its center point falls inside the service area. When is that rule least fair?",
+      choices: [
+        "For small city blocks",
+        "For huge rural or mountain blocks, where the center may be far from where the people live, though few people live there",
+        "For blocks with zero housing units",
+        "It's always exact"
+      ],
+      answer: 1,
+      explain: "In the cities, blocks are a few hundred meters across, so the center is close to everyone. In the mountains one block can be huge, but almost nobody lives there, so the rule is fair where it matters."
     }
   ]
 });

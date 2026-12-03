@@ -570,6 +570,141 @@ EX.week({
       type: "gen",
       gen: "return-period",
       label: "Chance of at least one T-year flood in n years"
+    },
+    {
+      id: "w08-q38",
+      from: "lab",
+      source: "Lab 7 page: Step 3 what-if",
+      type: "mc",
+      prompt: "In Lab 7 you skip the 30 m river corridor and send every Stream_Cells cell to Flow Distance as \"the river.\" What happens to the 100-year flood?",
+      choices: [
+        "Nothing changes, because the threshold already picks out the Provo River",
+        "It shrinks, because HAND is measured to more distant streams",
+        "It grows from about 1.57 km² to about 47.9 km², because every gutter, ditch and canal becomes a river",
+        "Flow Distance fails, because it accepts only one stream"
+      ],
+      answer: 2,
+      explain: "The 2,000-cell threshold alone can't tell the Provo River from a street gutter: 74,866 cells pass it. Every one becomes a stream, every nearby cell gets a small HAND, and one flood depth floods them all. The corridor keeps only stream cells within 30 m of the mapped river (3,191 cells)."
+    },
+    {
+      id: "w08-q39",
+      from: "lab",
+      source: "Lab 7 page: Step 5 what-if",
+      type: "mc",
+      prompt: "Why does Lab 7 leave Simplify polygons unchecked in Raster to Polygon?",
+      choices: [
+        "Simplified polygons can't be merged",
+        "So each flood's area is exactly its wet cells × 25 m², which makes the areas checkable",
+        "Simplify only works on integer rasters",
+        "So the flood follows the river centerline"
+      ],
+      answer: 1,
+      explain: "Unsimplified polygons trace the cell edges, so Shape_Area ÷ 25 m² is the wet-cell count exactly. Simplifying smooths the stair-steps and changes the area slightly."
+    },
+    {
+      id: "w08-q40",
+      from: "lab",
+      source: "Lab 7 page: Step 1 what-if",
+      type: "mc",
+      prompt: "The gage datum is 4,493.22 ft NAVD 88. Why doesn't it appear in the formula h = (gage height − 3.20) × 0.3048?",
+      choices: [
+        "It's a typo in the lab",
+        "h is the difference between two gage heights, so the datum cancels out",
+        "The datum only applies to the 500-year flood",
+        "The DEM is already in gage height"
+      ],
+      answer: 1,
+      explain: "Both the flood gage height and the zero-flow level (3.20 ft) are read from the same gage zero. Subtracting one from the other removes the datum. You still report the datum because it ties gage readings to the DEM's elevations."
+    },
+    {
+      id: "w08-q41",
+      from: "lab",
+      source: "Lab 7 page: Step 1 what-if",
+      type: "mc",
+      prompt: "Your design flow is 1,968 ft³/s. The rating row at 7.77 ft is 1,964.76 ft³/s and the row at 7.78 ft is 1,972.66 ft³/s. Which gage height and h does the lab's rule give?",
+      choices: [
+        "7.77 ft, h = 1.393 m",
+        "7.78 ft, h = 1.396 m",
+        "7.78 ft, h = 2.371 m",
+        "7.775 ft, interpolated, h = 1.395 m"
+      ],
+      answer: 1,
+      explain: "The rule is the first row whose discharge is at least Q. 7.77 ft falls just short, so take 7.78 ft: h = (7.78 − 3.20) × 0.3048 = 1.396 m."
+    },
+    {
+      id: "w08-q42",
+      from: "lab",
+      source: "Lab 7 page: Step 1 what-if",
+      type: "mc",
+      prompt: "The 10-year flood reads 7.11 ft on the gage. What is h?",
+      choices: [
+        "1.192 m",
+        "2.167 m",
+        "3.91 m",
+        "0.975 m"
+      ],
+      answer: 0,
+      explain: "h = (7.11 − 3.20) × 0.3048 = 3.91 ft × 0.3048 = 1.192 m. 3.91 is the answer in feet; 2.167 m forgets to subtract the zero-flow level."
+    },
+    {
+      id: "w08-q43",
+      from: "lab",
+      source: "Lab 7 page: Background what-if",
+      type: "mc",
+      prompt: "Instead of HAND, you flood every cell below the 100-year water-surface elevation at the gage (a bathtub). What does that flood map look like on the Provo River?",
+      choices: [
+        "The same as HAND's",
+        "It floods only the river near and below the gage; upstream, where the river is higher, it stays dry",
+        "It floods the whole valley up to the canyon mouth",
+        "It floods nothing, because the gage is in the channel"
+      ],
+      answer: 1,
+      explain: "The Provo falls about 110 m across the study area. One flat elevation drowns low ground below the gage and never reaches the river upstream. HAND's water surface follows the river down the valley."
+    },
+    {
+      id: "w08-q44",
+      from: "lab",
+      source: "Lab 7 page: Step 6 what-if",
+      type: "mc",
+      prompt: "FEMA maps a floodplain on land that drains away from the Provo River, toward a canal. What does HAND do there?",
+      choices: [
+        "Floods it, because it is low",
+        "Leaves it dry (or NoData), because HAND can only flood land that drains to the river",
+        "Floods it only for the 500-year flood",
+        "Gives it a negative HAND"
+      ],
+      answer: 1,
+      explain: "HAND is the height above the stream a cell drains to. Land that drains somewhere else isn't measured against the river at all, so no river depth floods it. That is one place the two maps disagree."
+    },
+    {
+      id: "w08-q45",
+      from: "lab",
+      source: "Lab 7 page: Step 6 what-if",
+      type: "mc",
+      prompt: "Where can HAND flood land that FEMA keeps dry?",
+      choices: [
+        "Nowhere: HAND is always smaller than FEMA",
+        "Behind raised banks or levees, when water could drain around them, because HAND doesn't know the bank is there",
+        "Only on the gage itself",
+        "Only above the canyon mouth"
+      ],
+      answer: 1,
+      explain: "HAND sees only ground height and flow direction. A bank that a hydraulic model treats as holding the water in the channel doesn't stop HAND from flooding low land behind it."
+    },
+    {
+      id: "w08-q46",
+      from: "lab",
+      source: "Lab 7 page: Step 6 what-if",
+      type: "mc",
+      prompt: "Going from the 10-year flood (h = 1.19 m) to the 500-year flood (h = 1.73 m), what happens in Lab 7?",
+      choices: [
+        "The flooded area doubles and the building count triples",
+        "The area grows from about 1.29 to 1.71 km² and the buildings reached from 319 to 451",
+        "Nothing changes, because HAND is fixed",
+        "The area shrinks, because higher floods move faster"
+      ],
+      answer: 1,
+      explain: "A higher threshold floods every cell whose HAND is under it, so area and buildings grow with h: 1.2869, 1.4105, 1.4833, 1.5673 and 1.7135 km², reaching 319, 356, 388, 413 and 451 buildings."
     }
   ]
 });

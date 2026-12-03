@@ -737,6 +737,126 @@ EX.week({
       type: "gen",
       gen: "rmse",
       label: "RMSE by hand"
+    },
+    {
+      id: "w09-q53",
+      from: "lab",
+      source: "Lab 8 page: Step 7 what-if",
+      type: "mc",
+      prompt: "You run the 250-point set without the Extent environment. Zonal Statistics shows COUNT below 67,337. Why?",
+      choices: [
+        "Some points had NoData",
+        "IDW and Kriging filled only the box around the 250 points, which misses strips along the edges, so those cells drop out of the RMSE",
+        "Zonal Statistics skips steep cells",
+        "Thiessen polygons can't cover corners"
+      ],
+      answer: 1,
+      explain: "At 2,500 points the box nearly covers the rectangle and it can look right without the Extent. At 250 it doesn't. A short COUNT means a surface doesn't cover the whole study area."
+    },
+    {
+      id: "w09-q54",
+      from: "lab",
+      source: "Lab 8 page: Step 8 what-if",
+      type: "mc",
+      prompt: "Before a Kriging run you forget to empty the Semivariogram's Major range, Partial sill and Nugget boxes from the last run. What happens?",
+      choices: [
+        "Nothing; Kriging always refits",
+        "Kriging uses the old fitted values instead of fitting a model to the new points",
+        "The run fails",
+        "IDW uses those values too"
+      ],
+      answer: 1,
+      explain: "Filled boxes are taken as your chosen parameters. Empty them so Kriging fits its semivariogram to the points of this run."
+    },
+    {
+      id: "w09-q55",
+      from: "lab",
+      source: "Lab 8 page: Step 8 what-if",
+      type: "mc",
+      prompt: "Which change does the lab say moves the RMSE most, for every method?",
+      choices: [
+        "The IDW power",
+        "The semivariogram model",
+        "The number of sample points (250, 2,500 or 10,000)",
+        "The color ramp of the error maps"
+      ],
+      answer: 2,
+      explain: "\"Above all how many points you give it.\" More points shrink the gaps where errors live. Powers and semivariogram models move the RMSE far less."
+    },
+    {
+      id: "w09-q56",
+      from: "lab",
+      source: "Lab 8 page: Step 8 what-if",
+      type: "mc",
+      prompt: "On the error maps, where does the error that remains at 10,000 points live?",
+      choices: [
+        "On the flat valley floor",
+        "On steep ground, where elevation changes faster than the samples are spaced",
+        "Evenly everywhere",
+        "Only along the study area's edges"
+      ],
+      answer: 1,
+      explain: "Any nearby sample is close to the truth on flat ground. On the mountain front, the ground changes a lot between samples, so that's where every method misses."
+    },
+    {
+      id: "w09-q57",
+      from: "lab",
+      source: "Lab 8 page: Step 6 what-if",
+      type: "mc",
+      prompt: "An Error_Kriging cell reads +60 m (truth minus surface). What happened there?",
+      choices: [
+        "The Kriging surface came out 60 m too high",
+        "The Kriging surface came out 60 m too low",
+        "Kriging returned NoData",
+        "The DEM is 60 m too low"
+      ],
+      answer: 1,
+      explain: "True_DEM − surface is positive when the truth is bigger, so the surface fell short. Keep the subtraction order fixed so the colors mean the same thing on every map."
+    },
+    {
+      id: "w09-q58",
+      from: "lab",
+      source: "Lab 8 page: Step 7 what-if",
+      type: "mc",
+      prompt: "In the RMSE chain you leave Zonal Statistics as Table at Sum instead of Mean, then take the square root. What do you get?",
+      choices: [
+        "The RMSE",
+        "The root of the total squared error over 67,337 cells: a number far bigger than the RMSE",
+        "The mean error",
+        "Zero"
+      ],
+      answer: 1,
+      explain: "RMSE is the square root of the mean of the squares. Summing instead of averaging gives the square root of the sum, too big by a factor of √67,337 ≈ 260."
+    },
+    {
+      id: "w09-q59",
+      from: "lab",
+      source: "Lab 8 page: Step 2 what-if",
+      type: "mc",
+      prompt: "You choose the Sample_Points_2500 map layer in IDW's input instead of the model's Sample Points variable. What happens in Step 8?",
+      choices: [
+        "Nothing different",
+        "Changing the Sample Points parameter no longer changes IDW, so IDW stays on 2,500 points in every run",
+        "IDW fails",
+        "Thiessen stops running"
+      ],
+      answer: 1,
+      explain: "The lab makes the points a parameter so one choice changes all three methods. A tool wired to the map layer ignores the parameter."
+    },
+    {
+      id: "w09-q60",
+      from: "lab",
+      source: "Lab 8 page: Step 7 what-if",
+      type: "mc",
+      prompt: "At the defaults on 2,500 points, how do the three methods rank (best first)?",
+      choices: [
+        "Thiessen, IDW, Kriging",
+        "Kriging (14.46 m), IDW (20.71 m), Thiessen (28.29 m)",
+        "IDW, Kriging, Thiessen",
+        "All three tie"
+      ],
+      answer: 1,
+      explain: "Kriging's weights come from the data's spatial structure; IDW's from a chosen power; Thiessen just copies the nearest sample, which makes terraces with the biggest errors."
     }
   ]
 });

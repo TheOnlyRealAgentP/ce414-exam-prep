@@ -774,6 +774,126 @@ EX.week({
       type: "gen",
       gen: "raster-volume",
       label: "Raster volume by hand"
+    },
+    {
+      id: "w10-q53",
+      from: "lab",
+      source: "Lab 9 page: Step 1 what-if",
+      type: "mc",
+      prompt: "You skip Project Raster and run the model on the DEM in latitude and longitude, still multiplying height by 10 × 10. What's wrong?",
+      choices: [
+        "Nothing, the cells are about 10 m anyway",
+        "The cell size is in degrees, so ×10 × 10 isn't the cell's area and the volume is meaningless",
+        "Only the summit is wrong",
+        "IDW won't accept degrees"
+      ],
+      answer: 1,
+      explain: "A volume needs the cell size and the heights in the same unit. Projecting to UTM 12N at 10 m makes each cell 100 m², so each meter of height is 100 m³."
+    },
+    {
+      id: "w10-q54",
+      from: "lab",
+      source: "Lab 9 page: Step 4 what-if",
+      type: "mc",
+      prompt: "Erase uses the wrong polygon, and points on the butte (RASTERVALU above 1,600 m) stay in Plain_Points. What happens to the volume?",
+      choices: [
+        "It goes up, because more points are used",
+        "It goes down, because the rebuilt plain is pulled up under the butte",
+        "Nothing; IDW ignores high points",
+        "The model fails"
+      ],
+      answer: 1,
+      explain: "Points on the dome sample the butte, not the plain. Interpolated into the base, they lift it, so the height above it, and the volume, shrink. The check is 560 points, all 1,531.2 to 1,597.0 m."
+    },
+    {
+      id: "w10-q55",
+      from: "lab",
+      source: "Lab 9 page: Step 5 what-if",
+      type: "mc",
+      prompt: "IDW runs without the Cell Size environment. What does the lab warn?",
+      choices: [
+        "It uses 10 m anyway",
+        "IDW picks a cell size from the extent of the points, much coarser than the DEM's",
+        "IDW refuses to run",
+        "IDW switches to Spline"
+      ],
+      answer: 1,
+      explain: "Set Cell Size 10 and Snap Raster DEM_UTM so the plain's cells match the DEM's one to one before they are subtracted."
+    },
+    {
+      id: "w10-q56",
+      from: "lab",
+      source: "Lab 9 page: Step 8 what-if",
+      type: "mc",
+      prompt: "Zonal Statistics opens with Statistics Type Mean. You leave it. What does Butte_Volume hold?",
+      choices: [
+        "The total volume",
+        "The average volume of one cell, a tiny number, not the butte's volume",
+        "The tallest cell",
+        "The outline's area"
+      ],
+      answer: 1,
+      explain: "You need Sum: each cell holds its own volume in km³, and adding them up gives the butte's volume. Mean gives one cell's share."
+    },
+    {
+      id: "w10-q57",
+      from: "lab",
+      source: "Lab 9 page: Step 7 what-if",
+      type: "mc",
+      prompt: "You write Volume_Cell as \"%Height_Above_Plain%\" * 10 * 10 and forget the / (1000 ** 3). What unit is the sum?",
+      choices: [
+        "Cubic kilometers",
+        "Cubic meters: about 5.145 × 10⁹",
+        "Square meters",
+        "Meters"
+      ],
+      answer: 1,
+      explain: "Height (m) × 10 m × 10 m is m³. Dividing by 1,000³ converts to km³."
+    },
+    {
+      id: "w10-q58",
+      from: "lab",
+      source: "Lab 9 page: Step 8 what-if",
+      type: "mc",
+      prompt: "Sanity check: the outline is 28.03 km² and the mean height above the plain is 183.5 m. About what volume?",
+      choices: [
+        "0.51 km³",
+        "5.14 km³",
+        "51.4 km³",
+        "514 km³"
+      ],
+      answer: 1,
+      explain: "28.03 km² × 0.1835 km = 5.14 km³, which matches the model's 5.145 km³."
+    },
+    {
+      id: "w10-q59",
+      from: "lab",
+      source: "Lab 9 page: Step 9 what-if",
+      type: "mc",
+      prompt: "Lava flows of the plain lap against the butte's lower slopes. What does that do to the model's volume?",
+      choices: [
+        "Nothing",
+        "The part of the dome buried below the plain surface is invisible, so the volume underestimates the whole dome",
+        "It overestimates the dome",
+        "It makes IDW fail"
+      ],
+      answer: 1,
+      explain: "The model measures volume above an interpolated surface. Anything below that surface, like a buried base, can't be seen in an elevation model. Subsurface data (drilling, geophysics) would be needed."
+    },
+    {
+      id: "w10-q60",
+      from: "lab",
+      source: "Lab 9 page: Step 2 what-if",
+      type: "mc",
+      prompt: "You change the sampling ring Buffer from 1,500 m to 500 m. What happens to the plain points?",
+      choices: [
+        "Nothing changes",
+        "Fewer points land on the plain (more fall inside the outline and get erased), and they sample only the plain right next to the butte",
+        "More points land on the plain",
+        "The volume can't be computed"
+      ],
+      answer: 1,
+      explain: "The random points are spread over the butte plus the ring. A narrower ring makes the ring a smaller share of that area, so fewer points survive the erase, all close to the butte's apron."
     }
   ]
 });

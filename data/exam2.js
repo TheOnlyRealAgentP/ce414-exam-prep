@@ -18,6 +18,7 @@ EX.exam({
     11: 20,
     12: 20
   },
+  labMin: 8,
   facts: [
     "**Format:** 100 multiple-choice questions, 1 point each, four choices and one best answer, grouped by week (Week 8 to Week 12).",
     "**Conditions:** Testing Center, paper and pencil, closed book and closed notes, no phone or computer. Any calculator that isn't a phone. **3 hours**; most students finish in about half that.",
