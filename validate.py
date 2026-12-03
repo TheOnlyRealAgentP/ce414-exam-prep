@@ -100,7 +100,8 @@ def main():
                 err(f"{where}: type must be mc, tf or gen")
 
     for e in exams:
-        have = sum(len(w["questions"]) for w in weeks if w["num"] in e["weeks"])
+        # Lab what-ifs are flash cards only, never on a test (EX.onTests in exam-core.js)
+        have = sum(sum(q["from"] != "lab" for q in w["questions"]) for w in weeks if w["num"] in e["weeks"])
         target = sum(e["target"].values())
         if target != e["format"]["questions"]:
             err(f'exam{e["id"]}: week targets add to {target}, not {e["format"]["questions"]}')

@@ -46,6 +46,8 @@
   EX.weekByNum = (n) => EX.weeks.find((w) => w.num === n);
   EX.examById = (id) => EX.exams.find((e) => e.id === id);
   EX.weeksOf = (exam) => exam.weeks.map(EX.weekByNum).filter(Boolean);
+  // Lab what-ifs ({ from: "lab" }) are flash cards only: never on a practice exam or drill
+  EX.onTests = (q) => q.from !== "lab";
 
   // One test item, with choices shuffled by the test's own random sequence.
   // A generated hand calculation ({ type: "gen", gen: "idw" }) gets its numbers
@@ -107,12 +109,8 @@
     const taken = new Set();
     const times = (q) => (seen && seen[q.id] ? seen[q.id] : 0);
     weeks.forEach((w) => {
-      const order = r.shuffle(w.questions).sort((a, b) => rank(b) - rank(a) || times(a) - times(b));
-      const ordered = onePerGroup(order, taken);
-      // labMin: each week starts with this many lab questions ("what happens if you
-      // skip or change this step"), the kind Midterm 1 asked most
-      const labs = ordered.filter((q) => q.from === "lab").slice(0, exam.labMin || 0);
-      pools[w.num] = labs.concat(ordered.filter((q) => !labs.includes(q)));
+      const order = r.shuffle(w.questions.filter(EX.onTests)).sort((a, b) => rank(b) - rank(a) || times(a) - times(b));
+      pools[w.num] = onePerGroup(order, taken);
     });
     const take = {};
     let have = 0;
@@ -149,7 +147,7 @@
       .map((num) => {
         const w = EX.weekByNum(num);
         if (!w) return null;
-        const qs = w.questions.filter((q) => !only || q.from === only);
+        const qs = w.questions.filter((q) => EX.onTests(q) && (!only || q.from === only));
         return { w, items: onePerGroup(r.shuffle(qs)).reverse() };
       })
       .filter((p) => p && p.items.length);

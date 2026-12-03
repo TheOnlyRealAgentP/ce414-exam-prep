@@ -112,7 +112,7 @@
     const hist = store.get("hist", {});
     const byWeek = new Map(weekNums.map((n) => [Number(n), []]));
     Object.entries(hist)
-      .filter(([id, h]) => h.last === 0 && byWeek.has(+id.slice(1, 3)) && EX.findQuestion(id))
+      .filter(([id, h]) => h.last === 0 && byWeek.has(+id.slice(1, 3)) && EX.findQuestion(id) && EX.onTests(EX.findQuestion(id).q))
       .sort((a, b) => b[1].w - a[1].w)
       .forEach(([id]) => byWeek.get(+id.slice(1, 3)).push(id));
     const lists = [...byWeek.values()].filter((l) => l.length);
@@ -161,7 +161,7 @@
     setTitle("");
     const active = store.get("active", null);
     const drillScores = store.get("drillScores", {});
-    const total = EX.weeks.reduce((s, w) => s + w.questions.length, 0);
+    const total = EX.weeks.reduce((s, w) => s + w.questions.filter(EX.onTests).length, 0);
     const count = (from) => EX.weeks.reduce((s, w) => s + w.questions.filter((q) => q.from === from).length, 0);
 
     app.innerHTML = `
@@ -181,12 +181,12 @@
           <span class="pill">${icon("check-square")}<span>${count("self-check")} from Dr. Ames's self-check quizzes</span></span>
           <span class="pill">${icon("book-open-text")}<span>${count("reading")} from the Learning Suite reading quizzes</span></span>
           <span class="pill">${icon("presentation-chart")}<span>${count("slides")} from the class slides</span></span>
-          <span class="pill">${icon("flask")}<span>${count("lab")} from the lab pages</span></span>
+          <span class="pill">${icon("cards")}<span>${count("lab")} lab flash cards (not on tests)</span></span>
           <span class="pill">${icon("calculator")}<span>${count("hand-calc")} hand calculations</span></span>
         </div>
         <p class="class-note">${icon("info")}<span>Questions come from Dr. Ames's self-check quizzes, the course's Learning Suite
-          reading quizzes, the class slides' discussion questions, the labs' warnings and check values, and hand calculations
-          written for this page (many get new numbers every time), shared with permission. Slide and lab figures are
+          reading quizzes, the class slides' discussion questions and hand calculations written for this page (many get new
+          numbers every time), shared with permission. The lab flash cards are for study only and aren't on the tests. Slide and lab figures are
           © Daniel P. Ames, credited under each one.</span></p>
       </header>
 
@@ -237,7 +237,7 @@
         </div>
         <div class="builder-row">
           <label class="field">Questions
-            <select id="b-n">${[10, 20, 30, 50].map((n) => `<option value="${n}"${n === 20 ? " selected" : ""}>${n}</option>`).join("")}</select>
+            <select id="b-n">${[10, 20, 30, 50].map((n) => `<option value="${n}"${n === 20 ? " selected" : ""}>${n}</option>`).join("")}<option value="all">All of them</option></select>
           </label>
           <label class="field">From
             <select id="b-only">
@@ -245,7 +245,6 @@
               <option value="self-check">Self-check quizzes</option>
               <option value="reading">Reading quizzes</option>
               <option value="slides">Class slides</option>
-              <option value="lab">Lab what-ifs</option>
               <option value="hand-calc">Hand calculations</option>
             </select>
           </label>
@@ -267,8 +266,8 @@
               <h3>${esc(w.title)}</h3>
               <p>${md(w.blurb)}</p>
               <div class="ch-stats">
-                <span>${w.questions.length} questions</span>
-                <span>${["self-check", "reading", "slides", "lab", "hand-calc"].filter((f) => by(f)).map((f) => `${by(f)} ${FROM[f].toLowerCase()}`).join(" · ")}</span>
+                <span>${w.questions.filter(EX.onTests).length} questions${by("lab") ? ` · ${by("lab")} flash cards` : ""}</span>
+                <span>${["self-check", "reading", "slides", "hand-calc"].filter((f) => by(f)).map((f) => `${by(f)} ${FROM[f].toLowerCase()}`).join(" · ")}</span>
                 ${w.reading || w.lab ? `<span>${esc([w.reading, w.lab].filter(Boolean).join(" · "))}</span>` : ""}
               </div>
               <div class="meter" title="Last drill score"><i style="width:${best ?? 0}%"></i></div>
@@ -385,8 +384,9 @@
             (w) => `
           <section class="g-sec" id="${w.id}">
             <h2><span class="idx">${weekLabel(w.num)}</span>${esc(w.title)}</h2>
-            <p class="muted">${esc([w.reading, w.lab].filter(Boolean).join(" · ") || "Lecture week")} · ${w.questions.length} practice questions ·
-              <a class="linkish" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">Drill this week</a></p>
+            <p class="muted">${esc([w.reading, w.lab].filter(Boolean).join(" · ") || "Lecture week")} · ${w.questions.filter(EX.onTests).length} practice questions ·
+              <a class="linkish" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">Drill this week</a> ·
+              <a class="linkish" href="#/drill?w=${w.num}&n=all&seed=${EX.newSeed()}&instant=1">All of them</a></p>
             ${matLinks(w.num)}
             <ul>${w.notes.map(li).join("")}</ul>
           </section>`
@@ -529,7 +529,7 @@
           <a class="btn" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
           ${
             m.kind === "lab" && labQs(w.num)
-              ? `<a class="btn" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&only=lab&instant=1">${icon("flask")}Lab what-ifs</a>`
+              ? `<a class="btn" href="#/cards/${w.id}">${icon("cards")}Flash cards</a>`
               : `<a class="btn" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>`
           }
         </div>
@@ -564,10 +564,7 @@
     if (side === "notes") pane.innerHTML = notesPane(w);
     if (side === "cards") {
       pane.innerHTML = `<div class="vpane-in fc-pane"></div>`;
-      mountCards(pane.firstChild, w.questions.filter((q) => q.from === "lab"), parseInt(params.get("seed"), 10) || EX.newSeed(), {
-        scroller: pane,
-        drill: `#/drill?w=${w.num}&n=${Math.min(20, nCards)}&seed=${EX.newSeed()}&only=lab&instant=1`,
-      });
+      mountCards(pane.firstChild, w.questions.filter((q) => q.from === "lab"), parseInt(params.get("seed"), 10) || EX.newSeed(), { scroller: pane });
     }
   }
 
@@ -718,20 +715,17 @@
         <div class="eyebrow">Lab flash cards · ${qs.length} cards</div>
         <h1>${esc(one ? (lab ? lab.title : one.title) : `Labs ${labOf(list[0].num)?.title.match(/\d+/)[0]}–${labOf(list[list.length - 1].num)?.title.match(/\d+/)[0]}, all mixed`)}</h1>
         <p class="lede">Each card is one lab step: the figure from that step of the lab page and a question about
-          skipping or changing it. Say what happens, then flip.</p>
+          skipping or changing it. Say what happens, then flip. These are for study only and never show up on the practice exams.</p>
         <nav class="wk-jump" aria-label="Pick a lab">
           <a href="#/cards/all" class="${one ? "" : "on"}">All labs (${list.reduce((s, w) => s + labQs(w.num), 0)})</a>
           ${list.map((w) => `<a href="#/cards/${w.id}" class="${w === one ? "on" : ""}">${esc(labOf(w.num)?.title.split(":")[0] || weekLabel(w.num))} (${labQs(w.num)})</a>`).join("")}
         </nav>
         <div class="toolbar">
           ${lab ? `<a class="btn" href="#/view/${lab.id}?with=cards">${icon("columns")}Lab page beside the cards</a>` : ""}
-          <a class="btn" href="#/drill?w=${ws.map((w) => w.num).join(",")}&n=${Math.min(20, qs.length)}&seed=${EX.newSeed()}&only=lab&instant=1">${icon("lightning")}Quiz me instead</a>
         </div>
       </header>
       <section class="fc-page" id="fc"></section>`;
-    mountCards(app.querySelector("#fc"), qs, seed, {
-      drill: `#/drill?w=${ws.map((w) => w.num).join(",")}&n=${Math.min(20, qs.length)}&seed=${EX.newSeed()}&only=lab&instant=1`,
-    });
+    mountCards(app.querySelector("#fc"), qs, seed);
   }
 
   /* =======================================================================
@@ -962,14 +956,15 @@
       // Grouped by week, in bank order, whatever order the ids came in
       const want = new Set(params.get("ids").split(","));
       const ids = [];
-      weeks().forEach((w) => w.questions.forEach((q) => want.has(q.id) && ids.push(q.id)));
+      weeks().forEach((w) => w.questions.forEach((q) => want.has(q.id) && EX.onTests(q) && ids.push(q.id)));
       qs = EX.buildFromIds(ids, seed);
       nums = [...new Set(qs.map((q) => q.week))];
       title = "Questions I missed";
     } else {
       nums = (params.get("w") || "").split(",").map(Number).filter((n) => EX.weekByNum(n));
       if (!nums.length) return renderHub();
-      const n = Math.max(1, Math.min(100, parseInt(params.get("n"), 10) || 20));
+      // n=all takes every question in the chosen weeks (one of each near-duplicate pair)
+      const n = params.get("n") === "all" ? Infinity : Math.max(1, Math.min(100, parseInt(params.get("n"), 10) || 20));
       qs = EX.buildDrill({ weekNums: nums, count: n, seed, only });
       title = nums.length <= 2 ? nums.map((w) => `${weekLabel(w)}: ${EX.weekByNum(w).title}`).join(" · ") : `Weeks ${nums.join(", ")}`;
     }

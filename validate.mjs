@@ -72,7 +72,8 @@ for (const w of ctx.EX.weeks) {
 }
 
 for (const e of ctx.EX.exams) {
-  const have = e.weeks.reduce((s, n) => s + (ctx.EX.weeks.find((w) => w.num === n)?.questions.length || 0), 0);
+  // Lab what-ifs are flash cards only, never on a test (EX.onTests in exam-core.js)
+  const have = e.weeks.reduce((s, n) => s + (ctx.EX.weeks.find((w) => w.num === n)?.questions.filter((q) => q.from !== "lab").length || 0), 0);
   const target = Object.values(e.target).reduce((s, n) => s + n, 0);
   if (target !== e.format.questions) err(`exam${e.id}: week targets add to ${target}, not ${e.format.questions}`);
   if (have < e.format.questions) err(`exam${e.id}: only ${have} questions for a ${e.format.questions}-question exam`);
