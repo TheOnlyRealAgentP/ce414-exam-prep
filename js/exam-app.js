@@ -299,8 +299,8 @@
               <h3>${esc(w.title)}</h3>
               <p>${md(w.blurb)}</p>
               <div class="ch-stats">
-                <span>${w.questions.filter(EX.onTests).length} questions${by("lab") ? ` · ${by("lab")} flash cards` : ""}</span>
-                <span>${["self-check", "reading", "slides", "hand-calc"].filter((f) => by(f)).map((f) => `${by(f)} ${FROM[f].toLowerCase()}`).join(" · ")}</span>
+                <span>${[`${w.questions.filter(EX.onTests).length} quiz questions`, by("hand-calc") && `${by("hand-calc")} hand calc${by("hand-calc") > 1 ? "s" : ""}`, by("lab") && `${by("lab")} flash cards`].filter(Boolean).join(" · ")}</span>
+                <span>${["self-check", "reading", "slides"].filter((f) => by(f)).map((f) => `${by(f)} ${FROM[f].toLowerCase()}`).join(" · ")}</span>
                 ${w.reading || w.lab ? `<span>${esc([w.reading, w.lab].filter(Boolean).join(" · "))}</span>` : ""}
               </div>
               <div class="meter" title="Last drill score"><i style="width:${best ?? 0}%"></i></div>
@@ -310,7 +310,7 @@
               </div>
               <div class="ch-actions">
                 <a class="act" href="#/guide/${w.exam}/${w.id}">${icon("book-open")}Notes</a>
-                ${EX.materialsOf(w.num).length ? `<a class="act" href="#/materials/${w.id}">${icon("presentation-chart")}Slides${EX.materialsOf(w.num).some((m) => m.kind === "lab") ? " + lab" : ""}</a>` : ""}
+                ${EX.materialsOf(w.num).length ? `<a class="act" href="#/materials/${w.id}">${icon("presentation-chart")}${EX.materialsOf(w.num).some((m) => m.kind === "lab") ? "Slides, lab" : "Slides"}</a>` : ""}
                 <a class="act" href="#/drill?w=${w.num}&n=15&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
               </div>
             </article>`;
