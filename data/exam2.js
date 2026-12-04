@@ -12,13 +12,16 @@ EX.exam({
     choices: 4
   },
   target: {
-    8: 20,
-    9: 20,
-    10: 20,
-    11: 20,
-    12: 20
+    8: 22,
+    9: 24,
+    10: 10,
+    11: 22,
+    12: 22
   },
+  prefer: ["self-check", "slides", "reading"],
+  focus: { weeks: [8, 9, 11, 12], note: "HAND, interpolation and shortest paths" },
   facts: [
+    "**Word from the class:** heavy on the **QR-code quizzes** (the self-check quizzes linked from the slides), lighter on the reading quizzes, and heavy on **HAND, interpolation and shortest paths** (least cost and network). The practice exam here is weighted the same way.",
     "**Format:** 100 multiple-choice questions, 1 point each, four choices and one best answer, grouped by week (Week 8 to Week 12).",
     "**Conditions:** Testing Center, paper and pencil, closed book and closed notes, no phone or computer. Any calculator that isn't a phone. **3 hours**; most students finish in about half that.",
     "**Question kinds:** ArcGIS Pro screenshots from the labs and lectures, one compare-four-figures question, and short hand calculations.",

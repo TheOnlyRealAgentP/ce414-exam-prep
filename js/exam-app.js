@@ -240,6 +240,7 @@
               <a class="act" href="#/guide/${e.id}">${icon("book-open")}Study guide</a>
               <button type="button" class="act" data-start="${e.id}">${icon("timer")}Full exam</button>
               <a class="act" href="#/drill?w=${e.weeks.join(",")}&n=20&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill</a>
+              ${e.focus ? `<a class="act" href="#/drill?w=${e.focus.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=self-check&instant=1" title="Every QR-code (self-check) quiz question from ${esc(e.focus.note)}">${icon("qr-code")}QR quizzes</a>` : ""}
               <a class="act" href="#/drill?w=${e.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=hand-calc&instant=1" title="Every hand calculation for these weeks, with the equations given">${icon("calculator")}Hand-calc quiz</a>
               <a class="act" href="#/answers/${e.id}" title="Every question for these weeks with its answer">${icon("list-checks")}All Q&amp;A</a>
               ${missed.length ? `<a class="act" href="#/drill?ids=${missedIds(e.weeks, 50).join(",")}&seed=${EX.newSeed()}&instant=1" title="A drill of up to 50 questions you got wrong the last time you answered them">${icon("arrow-counter-clockwise")}Missed last time (${missed.length})</a>` : ""}
@@ -275,7 +276,7 @@
           <label class="field">From
             <select id="b-only">
               <option value="">All quiz questions</option>
-              <option value="self-check">Self-check quizzes</option>
+              <option value="self-check">QR-code (self-check) quizzes</option>
               <option value="reading">Reading quizzes</option>
               <option value="slides">Class slides</option>
               <option value="hand-calc">Hand calculations only</option>
@@ -402,6 +403,7 @@
         <div class="toolbar">
           <button type="button" class="btn primary" data-start="${e.id}">${icon("timer")}Full practice exam</button>
           <a class="btn" href="#/drill?w=${e.weeks.join(",")}&n=20&seed=${EX.newSeed()}&instant=1">${icon("lightning")}Drill these weeks</a>
+          ${e.focus ? `<a class="btn" href="#/drill?w=${e.focus.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=self-check&instant=1">${icon("qr-code")}QR quizzes: ${esc(e.focus.note)}</a>` : ""}
           <a class="btn" href="#/drill?w=${e.weeks.join(",")}&n=all&seed=${EX.newSeed()}&only=hand-calc&instant=1">${icon("calculator")}Hand-calc quiz</a>
           <a class="btn" href="#/answers/${e.id}">${icon("list-checks")}All questions and answers</a>
           <button type="button" class="btn" id="print">${icon("printer")}Print guide</button>
@@ -1094,6 +1096,7 @@
       const n = params.get("n") === "all" ? Infinity : Math.max(1, Math.min(100, parseInt(params.get("n"), 10) || 20));
       qs = EX.buildDrill({ weekNums: nums, count: n, seed, only });
       title = nums.length <= 2 ? nums.map((w) => `${weekLabel(w)}: ${EX.weekByNum(w).title}`).join(" · ") : `Weeks ${nums.join(", ")}`;
+      if (only === "self-check") title = `QR-code quizzes · ${nums.length <= 2 ? title : `weeks ${nums.join(", ")}`}`;
       if (only === "hand-calc") title = `Hand-calculation quiz · ${nums.length <= 2 ? title : `weeks ${nums[0]}–${nums[nums.length - 1]}`}`;
     }
     if (!qs.length) {

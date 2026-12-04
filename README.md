@@ -38,7 +38,7 @@ favicon.svg                 same icon as harrisonpstewart.com
 
 ## How the full exam picks questions
 
-The course gives the format but not how many questions come from each week, so each exam file has a `target` per week that adds to 100 (Exam 1: 12–16 per week; Exam 2: 20 per week). A week with too few questions gives its extra places to the other weeks, one at a time, so the total stays at 100. Questions with four choices are picked first, since every real question has four. Some quiz questions have two or three.
+The course gives the format but not how many questions come from each week, so each exam file has a `target` per week that adds to 100 (Exam 1: 12–16 per week; Exam 2: 22 each for Weeks 8, 11 and 12, 24 for Week 9 and 10 for Week 10, since the class was told the exam leans on HAND, interpolation and shortest paths). A week with too few questions gives its extra places to the other weeks, one at a time, so the total stays at 100. An exam file can also rank the sources with `prefer` (Exam 2: self-check, then slides, then reading, because the exam leans on the QR-code quizzes); those are picked first. After that, questions with four choices come first, since every real question has four. Some quiz questions have two or three.
 
 ## Question sources
 

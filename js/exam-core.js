@@ -110,8 +110,12 @@
     const pools = {};
     const taken = new Set();
     const times = (q) => (seen && seen[q.id] ? seen[q.id] : 0);
+    // An exam can rank the sources (exam.prefer): those questions are picked
+    // first, and since they come first, they also win any near-duplicate group.
+    const prefer = exam.prefer || [];
+    const tier = (q) => (prefer.includes(q.from) ? prefer.indexOf(q.from) : prefer.length);
     weeks.forEach((w) => {
-      const order = r.shuffle(w.questions.filter(EX.onTests)).sort((a, b) => rank(b) - rank(a) || times(a) - times(b));
+      const order = r.shuffle(w.questions.filter(EX.onTests)).sort((a, b) => tier(a) - tier(b) || rank(b) - rank(a) || times(a) - times(b));
       pools[w.num] = onePerGroup(order, taken);
     });
     const take = {};
@@ -120,17 +124,21 @@
       take[w.num] = Math.min(exam.target[w.num] || 0, pools[w.num].length);
       have += take[w.num];
     });
-    let moved = true;
-    while (have < exam.format.questions && moved) {
-      moved = false;
-      for (const w of weeks) {
-        if (have < exam.format.questions && take[w.num] < pools[w.num].length) {
-          take[w.num]++;
-          have++;
-          moved = true;
+    // Spare places go to the exam's focus weeks first (exam.focus), then to the rest
+    const focus = (exam.focus && exam.focus.weeks) || [];
+    [weeks.filter((w) => focus.includes(w.num)), weeks].forEach((group) => {
+      let moved = true;
+      while (have < exam.format.questions && moved) {
+        moved = false;
+        for (const w of group) {
+          if (have < exam.format.questions && take[w.num] < pools[w.num].length) {
+            take[w.num]++;
+            have++;
+            moved = true;
+          }
         }
       }
-    }
+    });
     // Pick the questions with this sequence, then build them from their ids, so
     // the same ids and seed always rebuild exactly this exam (see buildFromIds)
     const ids = [];
